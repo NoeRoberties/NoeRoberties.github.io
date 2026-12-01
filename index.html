@@ -8,6 +8,9 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
+    <!-- Three.js for 3D Formosan Bonsai Booster Selection -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
     <!-- Google Fonts: Instrument Serif, Noto Serif TC, IBM Plex Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -144,6 +147,12 @@
         .roster-row:hover {
             background-color: #EAE1CE;
         }
+        .roster-row-locked {
+            background-color: #EAE1CE;
+            border-bottom: 1px solid #B8AC96;
+            cursor: not-allowed;
+            opacity: 0.62;
+        }
 
         .ui-input {
             background-color: #F3EDE0;
@@ -187,6 +196,46 @@
             pointer-events: none;
         }
 
+        .booster-3d.pack-arrive {
+            animation: packArriveAnim 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes packArriveAnim {
+            0% {
+                transform: scale(0.76) rotateY(-18deg) translateY(18px);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) rotateY(0deg) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* 3D Formosan Bonsai Selection Container */
+        .bonsai-frame {
+            width: 100%;
+            max-width: 560px;
+            height: 390px;
+            position: relative;
+            background-color: #EAE1CE;
+            border: 2px solid #1C1B18;
+            touch-action: none;
+            overflow: hidden;
+        }
+        @media (min-width: 640px) {
+            .bonsai-frame {
+                height: 450px;
+            }
+        }
+        #bonsai-canvas-host canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+        #bonsai-canvas-host canvas:active {
+            cursor: grabbing;
+        }
+
         /* True 3D depth planes for the booster pack */
         .pack-face {
             position: absolute;
@@ -199,7 +248,7 @@
         }
         .pack-back {
             transform: rotateY(180deg) translateZ(10px);
-            background-color: #9A2820;
+            background-color: var(--pack-bg, #9A2820);
             border: 1px solid #A88438;
         }
         .pack-side-left {
@@ -208,7 +257,7 @@
             bottom: 0;
             left: 0;
             width: 20px;
-            background-color: #7A1E18;
+            background-color: var(--pack-side, #7A1E18);
             border-left: 1px solid #A88438;
             border-right: 1px solid #A88438;
             transform: rotateY(-90deg) translateZ(10px);
@@ -219,7 +268,7 @@
             bottom: 0;
             right: 0;
             width: 20px;
-            background-color: #7A1E18;
+            background-color: var(--pack-side, #7A1E18);
             border-left: 1px solid #A88438;
             border-right: 1px solid #A88438;
             transform: rotateY(90deg) translateZ(10px);
@@ -248,7 +297,7 @@
             right: 0;
             height: 48px;
             z-index: 30;
-            background-color: #9A2820;
+            background-color: var(--pack-bg, #9A2820);
             border: 1px solid #A88438;
             border-bottom: 1px dashed #DFC88E;
             transform-origin: left center;
@@ -268,7 +317,7 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background-color: #9A2820;
+            background-color: var(--pack-bg, #9A2820);
             border: 1px solid #A88438;
             border-top: none;
             overflow: hidden;
@@ -409,7 +458,7 @@
             height: 100%;
             position: relative;
             transform-style: preserve-3d;
-            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .card-flipper.is-flipped {
             transform: rotateY(180deg);
@@ -423,12 +472,36 @@
             overflow: hidden;
         }
 
-        /* Front of Collectible Card: Heavy Matte Formosan Cypress Green */
+        /* Front of Collectible Card: Dynamic Taiwanese Archival Theme */
         .card-front {
-            background-color: #1A362B;
-            border: 1px solid #A88438;
+            background-color: var(--card-bg, #1A362B);
+            border: 1px solid var(--card-border, #A88438);
             padding: 10px;
-            color: #F3EDE0;
+            color: var(--card-text, #F3EDE0);
+        }
+
+        .card-inner-outer {
+            border: 1px solid var(--card-border, #A88438);
+        }
+        .card-inner-frame {
+            border: 1px solid var(--card-accent, #DFC88E);
+        }
+        .card-divider {
+            border-color: var(--card-border, #A88438);
+        }
+        .card-accent-text {
+            color: var(--card-accent, #DFC88E);
+        }
+        .card-muted-text {
+            color: var(--card-muted, #DFC88E);
+        }
+        .card-main-text {
+            color: var(--card-text, #F3EDE0);
+        }
+        .card-portrait-box {
+            border: 1px solid var(--card-border, #A88438);
+            background-color: var(--card-photo-bg, #132820);
+            padding: 3px;
         }
 
         /* Back of Collectible Card: Deep Cinnabar Red + Tiechuanghua Grille */
@@ -551,10 +624,13 @@
                                 [ADD]
                             </button>
                         </div>
-                        <p class="font-mono text-[11px] text-tea mt-1.5">Press Enter to add a single name, or paste a comma-separated list.</p>
+                        <p class="font-mono text-[11px] text-tea mt-1.5">Press Enter to add a name. Each person gets a random card color and an optional portrait photo.</p>
 
-                        <div id="setup-participants-list" class="mt-3 flex flex-wrap gap-2 min-h-[48px] p-3 bg-xuan border border-sumi">
-                            <span class="font-mono text-xs text-tea self-center">NO PARTICIPANTS REGISTERED.</span>
+                        <!-- Shared hidden file input for participant portrait uploads -->
+                        <input type="file" id="photo-file-input" accept="image/*" class="hidden">
+
+                        <div id="setup-participants-list" class="mt-3 flex flex-col divide-y divide-rule min-h-[48px] bg-xuan border border-sumi">
+                            <span class="font-mono text-xs text-tea p-3">NO PARTICIPANTS REGISTERED.</span>
                         </div>
                     </div>
 
@@ -609,6 +685,14 @@
                     <p class="font-mono text-[11px] text-tea">[封 SEALED]: OPEN PACK ONCE | [開 OPENED]: INSPECT CARD WITH PIN</p>
                 </div>
 
+                <!-- Device Lock Archival Banner (Shown once this browser has claimed a pack) -->
+                <div id="device-lock-banner" class="hidden border-2 border-sumi bg-kraft px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <p class="font-mono text-xs text-sumi leading-relaxed">
+                        <span class="inline-block bg-jade text-xuan border border-sumi px-2 py-0.5 mr-2 font-semibold">[已領取 / DEVICE LOCKED]</span>
+                        This browser is bound to <strong id="device-lock-owner" class="text-cinnabar uppercase"></strong>. You can only inspect your own card and cannot draw for another person.
+                    </p>
+                </div>
+
                 <!-- Archival Roster Table -->
                 <div class="border-2 border-sumi border-b-0 bg-xuan">
                     <div class="grid grid-cols-12 px-4 py-2.5 bg-kraft border-b border-sumi font-mono text-[11px] uppercase tracking-wider text-sumi">
@@ -650,7 +734,7 @@
                     class="ui-input w-full text-center font-mono text-2xl tracking-[0.5em] py-3 mb-5">
 
                 <button onclick="enterPackArena()" class="w-full ui-btn ui-btn-primary font-mono text-xs uppercase tracking-widest py-3.5">
-                    [PROCEED TO BOOSTER PACK]
+                    [PROCEED TO BONSAI TREE]
                 </button>
             </div>
         </div>
@@ -691,7 +775,7 @@
     <div id="arena-overlay" class="hidden fixed inset-0 z-50 bg-bamboo flex flex-col justify-between select-none">
 
         <!-- Arena Top Bar -->
-        <div class="w-full border-b-2 border-sumi bg-xuan px-4 sm:px-6 py-3.5 flex items-center justify-between">
+        <div class="w-full shrink-0 border-b-2 border-sumi bg-xuan px-4 sm:px-6 py-3.5 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <span class="font-mono text-xs uppercase tracking-widest text-sumi font-semibold" id="arena-player-badge">PARTICIPANT</span>
                 <span class="font-mono text-xs text-tea hidden sm:inline">|</span>
@@ -703,10 +787,47 @@
         </div>
 
         <!-- Center 3D Stage -->
-        <div class="flex-1 w-full flex flex-col items-center justify-center p-4 sm:p-6 arena-stage overflow-hidden">
+        <div class="flex-1 min-h-0 w-full flex flex-col items-center justify-center p-4 sm:p-6 arena-stage overflow-y-auto">
+
+            <!-- STAGE 0: 3D Formosan Bonsai Booster Selection -->
+            <div id="stage-bonsai" class="hidden w-full flex flex-col items-center">
+                <p class="font-mono text-xs uppercase tracking-widest text-sumi mb-4 border border-sumi bg-xuan px-4 py-2 text-center">
+                    PICK A HANGING BOOSTER FROM THE BONSAI | 挑選樹上封包
+                </p>
+
+                <div class="bonsai-frame">
+                    <!-- Flat 1px Brass Corner Marks -->
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="absolute top-2 left-2 z-10 pointer-events-none">
+                        <path d="M1 19V1H19M1 7H7V1" stroke="#A88438" stroke-width="1"/>
+                    </svg>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="absolute top-2 right-2 z-10 pointer-events-none">
+                        <path d="M19 19V1H1M19 7H13V1" stroke="#A88438" stroke-width="1"/>
+                    </svg>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="absolute bottom-2 left-2 z-10 pointer-events-none">
+                        <path d="M1 1V19H19M1 13H7V19" stroke="#A88438" stroke-width="1"/>
+                    </svg>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" class="absolute bottom-2 right-2 z-10 pointer-events-none">
+                        <path d="M19 1V19H1M19 13H13V19" stroke="#A88438" stroke-width="1"/>
+                    </svg>
+
+                    <!-- Three.js 3D Bonsai Mount -->
+                    <div id="bonsai-canvas-host" class="w-full h-full"></div>
+
+                    <!-- Fallback Grid (Only if WebGL is unavailable) -->
+                    <div id="bonsai-fallback" class="hidden absolute inset-0 bg-bamboo p-6 flex flex-col items-center justify-center gap-4">
+                        <p class="font-mono text-xs uppercase tracking-widest text-sumi">SELECT YOUR BOOSTER EDITION</p>
+                        <div id="bonsai-fallback-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full max-w-md"></div>
+                    </div>
+                </div>
+
+                <div class="w-full max-w-[560px] mt-3 px-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-tea">
+                    <span>DRAG TO ROTATE BONSAI | TAP ANY PACK</span>
+                    <span id="bonsai-hover-label" class="text-sumi font-semibold">6 EDITIONS HANGING</span>
+                </div>
+            </div>
 
             <!-- STAGE A: 3D Taiwanese Cinnabar & Brass Foil Booster Pack -->
-            <div id="stage-booster" class="flex flex-col items-center">
+            <div id="stage-booster" class="hidden flex flex-col items-center">
                 <p class="font-mono text-xs uppercase tracking-widest text-sumi mb-5 border border-sumi bg-xuan px-4 py-2">
                     DRAG ACROSS TOP SEAM TO TEAR OPEN | 橫向滑動撕開
                 </p>
@@ -763,7 +884,7 @@
                                             </div>
                                             <div class="flex flex-col items-center gap-3">
                                                 <div class="seal-stamp-filled w-10 h-10 text-lg">封</div>
-                                                <div class="vertical-tc font-tc text-xs tracking-[0.3em] text-champagne">
+                                                <div id="pack-edition-tc" class="vertical-tc font-tc text-xs tracking-[0.3em] text-champagne">
                                                     限定封包
                                                 </div>
                                             </div>
@@ -778,114 +899,125 @@
                                 </div>
                             </div>
 
-                            <!-- Bottom Heat-Sealed Crimp -->
-                            <div class="crimp-band w-full h-5 relative z-10 border-t border-sumi"></div>
+                            <!-- Bottom Crimp Band -->
+                            <div class="crimp-band w-full h-4 border-t border-sumi border-b-0"></div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- STAGE B: 3D Collectible Card Inspector (Formosan Archival Edition) -->
-            <div id="stage-card" class="hidden flex flex-col items-center card-scene">
-                <div id="card-pivot" class="card-pivot">
-                    <div id="card-flipper" class="card-flipper">
-
-                        <!-- FRONT OF CARD: Heavy Matte Formosan Cypress Green (#1A362B) -->
-                        <div class="card-surface card-front">
-                            <div class="card-sheen"></div>
-                            <!-- Double 1px Antique Gold Inner Frame -->
-                            <div class="w-full h-full border border-brass p-1 relative z-10">
-                                <div class="w-full h-full border border-champagne/75 p-3 flex flex-col justify-between relative">
-                                    <!-- Taiwanese Geometric Corner Brackets -->
-                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="absolute top-1.5 left-1.5 pointer-events-none">
-                                        <path d="M1 15V1H15M1 6H6V1" stroke="#DFC88E" stroke-width="1"/>
-                                    </svg>
-                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="absolute top-1.5 right-1.5 pointer-events-none">
-                                        <path d="M15 15V1H1M15 6H10V1" stroke="#DFC88E" stroke-width="1"/>
-                                    </svg>
-                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="absolute bottom-1.5 left-1.5 pointer-events-none">
-                                        <path d="M1 1V15H15M1 10H6V15" stroke="#DFC88E" stroke-width="1"/>
-                                    </svg>
-                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="absolute bottom-1.5 right-1.5 pointer-events-none">
-                                        <path d="M15 1V15H1M15 10H10V15" stroke="#DFC88E" stroke-width="1"/>
-                                    </svg>
-
-                                    <!-- Top Metadata Line -->
-                                    <div class="flex items-center justify-between border-b border-brass/60 pb-2 pt-1 px-2 font-mono text-[10px] tracking-widest text-champagne">
-                                        <span id="card-serial">FORMOSA ARCHIVE // NO. 01</span>
-                                        <span class="seal-stamp-filled px-1.5 py-0.5 text-[10px]">大吉</span>
-                                    </div>
-
-                                    <!-- Center Recipient Display -->
-                                    <div class="my-auto flex flex-col items-center text-center py-4 px-2">
-                                        <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-champagne mb-2">ASSIGNED RECIPIENT | 贈禮對象</p>
-                                        <div id="card-target-name" class="font-serif text-4xl sm:text-5xl text-xuan leading-tight break-words max-w-full">
-                                            Recipient
-                                        </div>
-                                        <div class="mt-4 w-12 h-px bg-brass"></div>
-                                    </div>
-
-                                    <!-- Bottom Archival Spec Block -->
-                                    <div class="border-t border-brass/60 pt-2.5 pb-1 px-2 space-y-1 font-mono text-[10px] tracking-wider text-champagne">
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-champagne/70">EVENT</span>
-                                            <span id="card-event-title" class="text-xuan truncate max-w-[160px]">WINTER EXCHANGE</span>
-                                        </div>
-                                        <div class="flex items-center justify-between">
-                                            <span class="text-champagne/70">GIVER</span>
-                                            <span id="card-giver-val" class="text-xuan truncate max-w-[160px]">PLAYER</span>
-                                        </div>
-                                        <div id="card-budget-row" class="hidden flex items-center justify-between">
-                                            <span class="text-champagne/70">BUDGET</span>
-                                            <span id="card-budget-val" class="text-xuan"></span>
-                                        </div>
-                                        <div id="card-date-row" class="hidden flex items-center justify-between">
-                                            <span class="text-champagne/70">EXCHANGE</span>
-                                            <span id="card-date-val" class="text-xuan"></span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- BACK OF CARD: Deep Cinnabar Red + Taiwanese Iron-Window-Grille (鐵窗花) -->
-                        <div class="card-surface card-back">
-                            <div class="card-sheen"></div>
-                            <div class="w-full h-full border border-brass p-1 relative z-10">
-                                <div class="w-full h-full border border-champagne/75 p-3 flex flex-col justify-between items-center relative">
-                                    <div class="w-full flex items-center justify-between font-mono text-[10px] tracking-widest text-champagne">
-                                        <span>FORMOSA</span>
-                                        <span>鐵窗花紋</span>
-                                    </div>
-
-                                    <!-- Flat 1px Antique Gold Tiechuanghua SVG Pattern + Central Brass Seal -->
-                                    <div class="my-auto relative flex items-center justify-center">
-                                        <svg width="168" height="220" viewBox="0 0 168 220" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <rect x="1" y="1" width="166" height="218" stroke="#A88438" stroke-width="1"/>
-                                            <rect x="11" y="11" width="146" height="198" stroke="#DFC88E" stroke-width="1"/>
-                                            <line x1="11" y1="55" x2="157" y2="55" stroke="#A88438" stroke-width="1"/>
-                                            <line x1="11" y1="165" x2="157" y2="165" stroke="#A88438" stroke-width="1"/>
-                                            <line x1="55" y1="11" x2="55" y2="209" stroke="#A88438" stroke-width="1"/>
-                                            <line x1="113" y1="11" x2="113" y2="209" stroke="#A88438" stroke-width="1"/>
-                                            <polygon points="84,11 157,110 84,209 11,110" stroke="#DFC88E" stroke-width="1"/>
-                                            <polygon points="84,33 135,110 84,187 33,110" stroke="#A88438" stroke-width="1"/>
-                                            <rect x="44" y="70" width="80" height="80" fill="#8E241C" stroke="#DFC88E" stroke-width="1"/>
-                                            <rect x="50" y="76" width="68" height="68" stroke="#A88438" stroke-width="1"/>
+            <!-- STAGE B: 3D Formosan Collectible Card Inspector -->
+            <div id="stage-card" class="hidden flex flex-col items-center">
+                <div class="card-scene">
+                    <div id="card-pivot" class="card-pivot">
+                        <div id="card-flipper" class="card-flipper">
+                            <!-- FRONT OF CARD: Dynamic Taiwanese Heritage Palette -->
+                            <div id="card-front-face" class="card-surface card-front">
+                                <div class="card-sheen"></div>
+                                <div class="w-full h-full card-inner-outer p-1 relative z-10">
+                                    <div class="w-full h-full card-inner-frame p-3 flex flex-col justify-between relative">
+                                        <!-- 4 Flat Corner Ornaments -->
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="absolute top-1.5 left-1.5 pointer-events-none">
+                                            <path class="card-corner-stroke" d="M1 15V1H15M1 6H6V1" stroke="#DFC88E" stroke-width="1"/>
                                         </svg>
-                                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                            <span class="font-tc text-lg font-bold tracking-[0.25em] text-champagne leading-tight">秘密</span>
-                                            <span class="font-tc text-lg font-bold tracking-[0.25em] text-champagne leading-tight">聖誕</span>
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="absolute top-1.5 right-1.5 pointer-events-none">
+                                            <path class="card-corner-stroke" d="M15 15V1H1M15 6H10V1" stroke="#DFC88E" stroke-width="1"/>
+                                        </svg>
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="absolute bottom-1.5 left-1.5 pointer-events-none">
+                                            <path class="card-corner-stroke" d="M1 1V15H15M1 10H6V15" stroke="#DFC88E" stroke-width="1"/>
+                                        </svg>
+                                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="absolute bottom-1.5 right-1.5 pointer-events-none">
+                                            <path class="card-corner-stroke" d="M15 1V15H1M15 10H10V15" stroke="#DFC88E" stroke-width="1"/>
+                                        </svg>
+
+                                        <!-- Top Metadata Line -->
+                                        <div class="flex items-center justify-between border-b card-divider pb-2 pt-1 px-2 font-mono text-[10px] tracking-widest card-accent-text">
+                                            <span id="card-serial">FORMOSA ARCHIVE // NO. 01</span>
+                                            <span id="card-chop-stamp" class="seal-stamp-filled px-1.5 py-0.5 text-[10px]">大吉</span>
+                                        </div>
+
+                                        <!-- Center Portrait & Recipient Display -->
+                                        <div class="my-auto flex flex-col items-center text-center py-2 px-2">
+                                            <div id="card-portrait-wrap" class="card-portrait-box w-24 h-24 sm:w-28 sm:h-28 mb-3 flex items-center justify-center overflow-hidden">
+                                                <img id="card-portrait-img" src="" alt="Recipient portrait" class="hidden w-full h-full object-cover">
+                                                <div id="card-portrait-fallback" class="w-full h-full border card-divider flex flex-col items-center justify-center">
+                                                    <span id="card-portrait-initial" class="font-serif text-4xl card-main-text leading-none">S</span>
+                                                    <span class="font-mono text-[8px] uppercase tracking-widest card-muted-text mt-1">PORTRAIT</span>
+                                                </div>
+                                            </div>
+
+                                            <p class="font-mono text-[9px] uppercase tracking-[0.22em] card-accent-text mb-1">ASSIGNED RECIPIENT | 贈禮對象</p>
+                                            <div id="card-target-name" class="font-serif text-3xl sm:text-4xl card-main-text leading-tight break-words max-w-full">
+                                                Recipient
+                                            </div>
+                                            <div id="card-name-rule" class="mt-2.5 w-10 h-px bg-brass"></div>
+                                        </div>
+
+                                        <!-- Bottom Archival Spec Block -->
+                                        <div class="border-t card-divider pt-2 pb-1 px-2 space-y-1 font-mono text-[10px] tracking-wider card-accent-text">
+                                            <div class="flex items-center justify-between">
+                                                <span class="card-muted-text">EDITION</span>
+                                                <span id="card-edition-val" class="card-main-text truncate max-w-[160px]">CYPRESS / 檜木青</span>
+                                            </div>
+                                            <div class="flex items-center justify-between">
+                                                <span class="card-muted-text">EVENT</span>
+                                                <span id="card-event-title" class="card-main-text truncate max-w-[160px]">WINTER EXCHANGE</span>
+                                            </div>
+                                            <div class="flex items-center justify-between">
+                                                <span class="card-muted-text">GIVER</span>
+                                                <span id="card-giver-val" class="card-main-text truncate max-w-[160px]">PLAYER</span>
+                                            </div>
+                                            <div id="card-budget-row" class="hidden flex items-center justify-between">
+                                                <span class="card-muted-text">BUDGET</span>
+                                                <span id="card-budget-val" class="card-main-text"></span>
+                                            </div>
+                                            <div id="card-date-row" class="hidden flex items-center justify-between">
+                                                <span class="card-muted-text">EXCHANGE</span>
+                                                <span id="card-date-val" class="card-main-text"></span>
+                                            </div>
                                         </div>
                                     </div>
+                                </div>
+                            </div>
 
-                                    <div class="w-full flex items-center justify-between font-mono text-[10px] tracking-widest text-champagne">
-                                        <span>CONFIDENTIAL</span>
-                                        <span>限定版</span>
+                            <!-- BACK OF CARD: Deep Cinnabar Red + Taiwanese Iron-Window-Grille (鐵窗花) -->
+                            <div class="card-surface card-back">
+                                <div class="card-sheen"></div>
+                                <div class="w-full h-full border border-brass p-1 relative z-10">
+                                    <div class="w-full h-full border border-champagne/75 p-3 flex flex-col justify-between items-center relative">
+                                        <div class="w-full flex items-center justify-between font-mono text-[10px] tracking-widest text-champagne">
+                                            <span>FORMOSA</span>
+                                            <span>鐵窗花紋</span>
+                                        </div>
+
+                                        <!-- Flat 1px Antique Gold Tiechuanghua SVG Pattern + Central Brass Seal -->
+                                        <div class="my-auto relative flex items-center justify-center">
+                                            <svg width="168" height="220" viewBox="0 0 168 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <rect x="1" y="1" width="166" height="218" stroke="#A88438" stroke-width="1"/>
+                                                <rect x="11" y="11" width="146" height="198" stroke="#DFC88E" stroke-width="1"/>
+                                                <line x1="11" y1="55" x2="157" y2="55" stroke="#A88438" stroke-width="1"/>
+                                                <line x1="11" y1="165" x2="157" y2="165" stroke="#A88438" stroke-width="1"/>
+                                                <line x1="55" y1="11" x2="55" y2="209" stroke="#A88438" stroke-width="1"/>
+                                                <line x1="113" y1="11" x2="113" y2="209" stroke="#A88438" stroke-width="1"/>
+                                                <polygon points="84,11 157,110 84,209 11,110" stroke="#DFC88E" stroke-width="1"/>
+                                                <polygon points="84,33 135,110 84,187 33,110" stroke="#A88438" stroke-width="1"/>
+                                                <rect x="44" y="70" width="80" height="80" fill="#8E241C" stroke="#DFC88E" stroke-width="1"/>
+                                                <rect x="50" y="76" width="68" height="68" stroke="#A88438" stroke-width="1"/>
+                                            </svg>
+                                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                                <span class="font-tc text-lg font-bold tracking-[0.25em] text-champagne leading-tight">秘密</span>
+                                                <span class="font-tc text-lg font-bold tracking-[0.25em] text-champagne leading-tight">聖誕</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="w-full flex items-center justify-between font-mono text-[10px] tracking-widest text-champagne">
+                                            <span>CONFIDENTIAL</span>
+                                            <span>限定版</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
 
@@ -896,7 +1028,7 @@
         </div>
 
         <!-- Arena Bottom Controls -->
-        <div class="w-full border-t-2 border-sumi bg-xuan px-4 sm:px-6 py-3.5 flex items-center justify-center gap-3">
+        <div class="w-full shrink-0 border-t-2 border-sumi bg-xuan px-4 sm:px-6 py-3.5 flex items-center justify-center gap-3">
             <button id="btn-flip-card" onclick="toggleCardFlip()" class="hidden ui-btn ui-btn-secondary font-mono text-xs uppercase tracking-widest px-5 py-2.5">
                 [FLIP CARD / 翻面]
             </button>
@@ -940,16 +1072,21 @@
                     </div>
 
                     <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-mono text-xs uppercase tracking-wider text-sumi">LIVE PACK STATUS</span>
-                            <span class="font-mono text-[11px] text-tea">MATCHES HIDDEN</span>
-                        </div>
-                        <div id="admin-checklist" class="border border-sumi border-b-0 bg-bamboo">
-                            <!-- Admin rows injected here -->
-                        </div>
+                        <p class="font-mono text-xs uppercase tracking-wider text-sumi mb-2">ROSTER STATUS (SPOILER-FREE)</p>
+                        <div id="admin-checklist" class="border border-sumi border-b-0 bg-bamboo max-h-56 overflow-y-auto"></div>
                     </div>
 
-                    <div class="pt-4 border-t border-sumi">
+                    <div class="pt-4 border-t border-sumi space-y-3">
+                        <div class="p-4 bg-bamboo border border-sumi flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <p class="font-mono text-xs uppercase tracking-wider text-sumi">SHARED DEVICE OVERRIDE</p>
+                                <p class="text-xs text-tea mt-0.5">Clear the draw lock on this browser so another friend can draw on this device.</p>
+                            </div>
+                            <button onclick="clearThisDeviceLock()" class="ui-btn ui-btn-secondary font-mono text-xs uppercase tracking-wider px-4 py-2 shrink-0">
+                                [CLEAR THIS DEVICE LOCK]
+                            </button>
+                        </div>
+
                         <div id="reset-confirm-box" class="hidden mb-3 p-4 bg-bamboo border-2 border-cinnabar">
                             <p class="font-mono text-xs uppercase tracking-wider text-cinnabar mb-1">CONFIRM FULL RESET</p>
                             <p class="text-xs text-tea mb-3">All opened packs will be cleared and you will return to the setup wizard.</p>
@@ -980,18 +1117,38 @@
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ---------------------------------------------------------
+        // 0. SELF-HOSTING FIREBASE CONFIGURATION
+        // To publish on Netlify, GitHub Pages, or Google Sites:
+        // Replace `null` below with your Firebase Web App config object.
+        // Leave as `null` when running inside the preview environment.
+        // ---------------------------------------------------------
+        const MANUAL_FIREBASE_CONFIG = null;
+        /*
+        const MANUAL_FIREBASE_CONFIG = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT.firebasestorage.app",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        */
+        const MANUAL_APP_ID = 'secret-santa-formosa-2026';
+
+        // ---------------------------------------------------------
         // 1. Global State
         // ---------------------------------------------------------
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const DEVICE_LOCK_KEY = 'secret_santa_device_lock_v1';
         const firebaseConfig = {
-          apiKey: "AIzaSyB4x5lnMP5-Qp00XVk6rgJ0Nr2GCYyquqU",
-          authDomain: "ronde-des-lutins-taiwan.firebaseapp.com",
-          projectId: "ronde-des-lutins-taiwan",
-          storageBucket: "ronde-des-lutins-taiwan.firebasestorage.app",
-          messagingSenderId: "808178839045",
-          appId: "1:808178839045:web:741f4770e92119d4f2366c",
-          measurementId: "G-4LN16CEBT3"
+        apiKey: "AIzaSyB4x5lnMP5-Qp00XVk6rgJ0Nr2GCYyquqU",
+        authDomain: "ronde-des-lutins-taiwan.firebaseapp.com",
+        projectId: "ronde-des-lutins-taiwan",
+        storageBucket: "ronde-des-lutins-taiwan.firebasestorage.app",
+        messagingSenderId: "808178839045",
+        appId: "1:808178839045:web:741f4770e92119d4f2366c",
+        measurementId: "G-4LN16CEBT3"
         };
+        const appId = MANUAL_FIREBASE_CONFIG ? MANUAL_APP_ID : (typeof __app_id !== 'undefined' ? __app_id : MANUAL_APP_ID);
 
         let db = null;
         let auth = null;
@@ -1005,20 +1162,242 @@
         let isAdminUnlocked = false;
         let isSoundEnabled = true;
 
+        // Pending photo upload target ({ mode: 'setup', index } or { mode: 'admin', participantId })
+        let pendingPhotoTarget = null;
+
         // Booster rip state
         let isRipping = false;
         let ripCompleted = false;
         let ripProgress = 0;
 
+        // Current participant & slot held during bonsai -> booster handoff
+        let activeArenaParticipant = null;
+        let activeArenaSlot = 1;
+
+        // 6 Heritage Taiwanese Booster Ornament Colors for the 3D Bonsai Tree
+        const BONSAI_PACK_COLORS = [
+            { key: 'cinnabar', label: 'CINNABAR / 硃砂封包', tcShort: '硃砂封包', bg: '#9A2820', side: '#7A1E18', hex: 0x9A2820 },
+            { key: 'cypress',  label: 'CYPRESS / 檜木封包',  tcShort: '檜木封包', bg: '#1F4435', side: '#153025', hex: 0x1F4435 },
+            { key: 'indigo',   label: 'INDIGO / 藍染封包',   tcShort: '藍染封包', bg: '#1C2E40', side: '#121F2B', hex: 0x1C2E40 },
+            { key: 'oolong',   label: 'OOLONG / 烏龍封包',   tcShort: '烏龍封包', bg: '#4A3022', side: '#332016', hex: 0x4A3022 },
+            { key: 'brass',    label: 'BRASS / 古銅封包',    tcShort: '古銅封包', bg: '#8C6B28', side: '#6B511D', hex: 0x8C6B28 },
+            { key: 'sumi',     label: 'SUMI / 松煙封包',     tcShort: '松煙封包', bg: '#262420', side: '#181714', hex: 0x262420 }
+        ];
+
         // ---------------------------------------------------------
-        // 2. Web Audio API Synthesizer (No external sound URLs)
+        // 1A. Taiwanese Archival Collectible Card Color Themes
+        // ---------------------------------------------------------
+        const CARD_THEMES = {
+            cypress: {
+                key: 'cypress',
+                label: 'CYPRESS / 檜木青',
+                shortLabel: '檜木青',
+                chop: '大吉',
+                bg: '#1A362B',
+                photoBg: '#12271F',
+                border: '#A88438',
+                accent: '#DFC88E',
+                text: '#F3EDE0',
+                muted: '#C7B68A',
+                swatch: '#1A362B'
+            },
+            cinnabar: {
+                key: 'cinnabar',
+                label: 'CINNABAR / 硃砂紅',
+                shortLabel: '硃砂紅',
+                chop: '鴻運',
+                bg: '#7E2019',
+                photoBg: '#631712',
+                border: '#B99342',
+                accent: '#E6D29E',
+                text: '#F3EDE0',
+                muted: '#D5BF8E',
+                swatch: '#7E2019'
+            },
+            indigo: {
+                key: 'indigo',
+                label: 'INDIGO / 藍染青',
+                shortLabel: '藍染青',
+                chop: '藍印',
+                bg: '#1C2E40',
+                photoBg: '#13202E',
+                border: '#A88438',
+                accent: '#DFC88E',
+                text: '#F3EDE0',
+                muted: '#B8C2CC',
+                swatch: '#1C2E40'
+            },
+            oolong: {
+                key: 'oolong',
+                label: 'OOLONG / 烏龍褐',
+                shortLabel: '烏龍褐',
+                chop: '茗香',
+                bg: '#3B281E',
+                photoBg: '#2B1C14',
+                border: '#B58E44',
+                accent: '#E3CDA0',
+                text: '#F3EDE0',
+                muted: '#CBB896',
+                swatch: '#3B281E'
+            },
+            sumi: {
+                key: 'sumi',
+                label: 'SUMI / 松煙墨',
+                shortLabel: '松煙墨',
+                chop: '墨韻',
+                bg: '#242320',
+                photoBg: '#191816',
+                border: '#A88438',
+                accent: '#DFC88E',
+                text: '#F3EDE0',
+                muted: '#B8B09E',
+                swatch: '#242320'
+            },
+            xuan: {
+                key: 'xuan',
+                label: 'XUAN / 宣紙白',
+                shortLabel: '宣紙白',
+                chop: '宣印',
+                bg: '#EDE4D0',
+                photoBg: '#E1D6BE',
+                border: '#A82E25',
+                accent: '#A82E25',
+                text: '#1C1B18',
+                muted: '#5C5549',
+                swatch: '#EDE4D0'
+            }
+        };
+
+        const THEME_KEYS = Object.keys(CARD_THEMES);
+
+        function pickBalancedRandomTheme(existingList) {
+            const counts = {};
+            THEME_KEYS.forEach(k => counts[k] = 0);
+            (existingList || []).forEach(p => {
+                if (p.cardTheme && counts[p.cardTheme] !== undefined) counts[p.cardTheme]++;
+            });
+            const minCount = Math.min(...Object.values(counts));
+            const leastUsed = THEME_KEYS.filter(k => counts[k] === minCount);
+            return leastUsed[Math.floor(Math.random() * leastUsed.length)];
+        }
+
+        // Compress and center-crop uploaded image to a compact 200x200 JPEG for Firestore
+        function compressImageToDataUrl(file, size = 200) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('READ_FAILED'));
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('IMG_INVALID'));
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d');
+                        const minSide = Math.min(img.width, img.height);
+                        const sx = (img.width - minSide) / 2;
+                        const sy = (img.height - minSide) / 2;
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                        resolve(canvas.toDataURL('image/jpeg', 0.72));
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Shared file input change handler for both Setup Wizard and Host Admin
+        document.getElementById('photo-file-input').addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (!file || !pendingPhotoTarget) return;
+
+            try {
+                const dataUrl = await compressImageToDataUrl(file, 200);
+                if (pendingPhotoTarget.mode === 'setup') {
+                    const item = setupParticipants[pendingPhotoTarget.index];
+                    if (item) {
+                        item.photoData = dataUrl;
+                        renderSetupParticipants();
+                        showToast(`PHOTO ADDED FOR ${item.name.toUpperCase()}.`, 'success');
+                    }
+                } else if (pendingPhotoTarget.mode === 'admin') {
+                    await saveAdminParticipantPatch(pendingPhotoTarget.participantId, { photoData: dataUrl });
+                    showToast('PARTICIPANT PHOTO UPDATED.', 'success');
+                }
+            } catch {
+                showToast('COULD NOT PROCESS IMAGE. TRY ANOTHER PHOTO.', 'error');
+            } finally {
+                pendingPhotoTarget = null;
+            }
+        });
+
+        // ---------------------------------------------------------
+        // 1B. Device Lock Helpers (LocalStorage + Firestore UID)
+        // ---------------------------------------------------------
+        function getEventSessionId(data) {
+            return data?.sessionId || String(data?.createdAt || 'default');
+        }
+
+        function readLocalDeviceLock() {
+            try {
+                const raw = localStorage.getItem(DEVICE_LOCK_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function writeLocalDeviceLock(sessionId, participantId, participantName) {
+            try {
+                localStorage.setItem(DEVICE_LOCK_KEY, JSON.stringify({
+                    sessionId,
+                    participantId,
+                    participantName
+                }));
+            } catch {
+                // Ignore if localStorage is blocked by iframe policy
+            }
+        }
+
+        function removeLocalDeviceLock() {
+            try {
+                localStorage.removeItem(DEVICE_LOCK_KEY);
+            } catch {
+                // Ignore
+            }
+        }
+
+        function getDeviceClaimedParticipant(data) {
+            if (!data || !Array.isArray(data.participants)) return null;
+            const sessionId = getEventSessionId(data);
+
+            // 1. Check Firestore UID match first
+            if (currentUser?.uid) {
+                const byUid = data.participants.find(p => p.hasPicked && p.claimedByUid === currentUser.uid);
+                if (byUid) return byUid;
+            }
+
+            // 2. Check localStorage match for this exact event session
+            const stored = readLocalDeviceLock();
+            if (stored && stored.sessionId === sessionId) {
+                const byLocal = data.participants.find(p => p.id === stored.participantId && p.hasPicked);
+                if (byLocal) return byLocal;
+            }
+
+            return null;
+        }
+
+        // ---------------------------------------------------------
+        // 2. Subtle Tactile Web Audio (Paper Rip + Card Slide + Chime)
         // ---------------------------------------------------------
         let audioCtx = null;
+
         function getAudioCtx() {
             if (!isSoundEnabled) return null;
             if (!audioCtx) {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (AudioCtx) audioCtx = new AudioCtx();
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
             }
             if (audioCtx && audioCtx.state === 'suspended') {
                 audioCtx.resume();
@@ -1105,6 +1484,28 @@
             } catch {}
         }
 
+        function playBonsaiPluckSound() {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                const notes = [440.00, 587.33, 880.00];
+                notes.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.045);
+                    gain.gain.setValueAtTime(0.001, now + i * 0.045);
+                    gain.gain.exponentialRampToValueAtTime(0.06, now + i * 0.045 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.045 + 0.45);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + i * 0.045);
+                    osc.stop(now + i * 0.045 + 0.48);
+                });
+            } catch {}
+        }
+
         window.toggleSound = function() {
             isSoundEnabled = !isSoundEnabled;
             document.getElementById('btn-sound-toggle').textContent = isSoundEnabled ? '[SOUND: ON]' : '[SOUND: OFF]';
@@ -1112,20 +1513,10 @@
         };
 
         // ---------------------------------------------------------
-        // 3. UI Helpers (Toasts, Views, Modals)
+        // 3. View Management, Toasts & Helpers
         // ---------------------------------------------------------
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const styles = {
-                success: 'bg-jade text-xuan border-sumi',
-                error: 'bg-cinnabar text-xuan border-sumi',
-                info: 'bg-xuan text-sumi border-sumi'
-            };
-            toast.className = `pointer-events-auto px-4 py-3 border-2 font-mono text-xs uppercase tracking-wider ${styles[type] || styles.info}`;
-            toast.textContent = message;
-            container.appendChild(toast);
-            setTimeout(() => toast.remove(), 3200);
+        function padTwo(n) {
+            return String(n).padStart(2, '0');
         }
 
         function showView(viewId) {
@@ -1135,55 +1526,64 @@
             document.getElementById('btn-open-admin').classList.toggle('hidden', viewId !== 'view-main');
         }
 
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = type === 'error'
+                ? 'border-cinnabar bg-xuan text-cinnabar'
+                : (type === 'success' ? 'border-jade bg-xuan text-jade' : 'border-sumi bg-bamboo text-sumi');
+            toast.className = `pointer-events-auto border-2 ${borderClass} px-4 py-2.5 font-mono text-xs uppercase tracking-wider`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.remove();
+            }, 3400);
+        }
+
         window.closeModal = function(modalId) {
-            document.getElementById(modalId).classList.add('hidden');
+            document.getElementById(modalId)?.classList.add('hidden');
         };
 
         // ---------------------------------------------------------
-        // 4. Mathematical Derangement Shuffle
+        // 4. First-Time Setup Wizard & Derangement Shuffle
         // ---------------------------------------------------------
-        function generateDerangement(names) {
-            const n = names.length;
-            if (n < 2) throw new Error("Need at least 2 participants");
-            for (let attempt = 0; attempt < 100; attempt++) {
-                const shuffled = [...names];
-                for (let i = n - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-                }
-                if (shuffled.every((name, idx) => name !== names[idx])) return shuffled;
-            }
-            const fallback = [...names];
-            for (let i = n - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * i);
-                [fallback[i], fallback[j]] = [fallback[j], fallback[i]];
-            }
-            return fallback;
-        }
-
-        // ---------------------------------------------------------
-        // 5. Setup Wizard Logic
-        // ---------------------------------------------------------
-        function padTwo(num) {
-            return String(num).padStart(2, '0');
-        }
-
         function renderSetupParticipants() {
             const listEl = document.getElementById('setup-participants-list');
-            const badgeEl = document.getElementById('setup-count-badge');
-            badgeEl.textContent = `${padTwo(setupParticipants.length)} REGISTERED`;
+            const countEl = document.getElementById('setup-count-badge');
+            countEl.textContent = `${padTwo(setupParticipants.length)} REGISTERED`;
 
             if (setupParticipants.length === 0) {
-                listEl.innerHTML = `<span class="font-mono text-xs text-tea self-center">NO PARTICIPANTS REGISTERED.</span>`;
+                listEl.innerHTML = `<span class="font-mono text-xs text-tea p-3">NO PARTICIPANTS REGISTERED.</span>`;
                 return;
             }
 
-            listEl.innerHTML = setupParticipants.map((name, idx) => `
-                <span class="inline-flex items-center gap-2 bg-bamboo border border-sumi text-sumi font-mono text-xs px-2.5 py-1">
-                    <span>${padTwo(idx + 1)} / ${escapeHtml(name)}</span>
-                    <button type="button" onclick="removeSetupParticipant(${idx})" class="ui-btn text-cinnabar hover:bg-cinnabar hover:text-xuan px-1" aria-label="Remove">[X]</button>
-                </span>
-            `).join('');
+            listEl.innerHTML = setupParticipants.map((p, idx) => {
+                const theme = CARD_THEMES[p.cardTheme] || CARD_THEMES.cypress;
+                return `
+                    <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 bg-xuan">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="font-mono text-xs text-tea">${padTwo(idx + 1)}</span>
+                            ${p.photoData
+                                ? `<img src="${p.photoData}" alt="${escapeHtml(p.name)}" class="w-7 h-7 object-cover border border-sumi shrink-0">`
+                                : `<div class="w-7 h-7 bg-bamboo border border-sumi flex items-center justify-center font-serif text-xs text-tea shrink-0">${escapeHtml(p.name.charAt(0).toUpperCase())}</div>`
+                            }
+                            <span class="text-sm font-medium text-sumi truncate">${escapeHtml(p.name)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="cycleSetupTheme(${idx})" class="ui-btn ui-btn-secondary font-mono text-[10px] uppercase px-2 py-1 inline-flex items-center gap-1" title="Cycle card color">
+                                <span class="inline-block w-2 h-2 border border-sumi" style="background-color:${theme.swatch};"></span>
+                                <span>${theme.shortLabel}</span>
+                            </button>
+                            <button type="button" onclick="triggerSetupPhoto(${idx})" class="ui-btn ui-btn-secondary font-mono text-[10px] uppercase px-2 py-1">
+                                ${p.photoData ? '[CHANGE PHOTO]' : '[+ PHOTO]'}
+                            </button>
+                            <button type="button" onclick="removeSetupParticipant(${idx})" class="ui-btn ui-btn-danger font-mono text-[10px] uppercase px-2 py-1">
+                                [X]
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         window.addParticipantFromInput = function() {
@@ -1191,81 +1591,124 @@
             const raw = input.value.trim();
             if (!raw) return;
 
-            const parts = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-            let added = 0;
-            parts.forEach(name => {
-                if (!setupParticipants.some(p => p.toLowerCase() === name.toLowerCase())) {
-                    setupParticipants.push(name);
-                    added++;
+            const names = raw.split(',').map(s => s.trim()).filter(Boolean);
+            let addedCount = 0;
+
+            names.forEach(name => {
+                const exists = setupParticipants.some(p => p.name.toLowerCase() === name.toLowerCase());
+                if (!exists) {
+                    setupParticipants.push({
+                        name,
+                        photoData: null,
+                        cardTheme: pickBalancedRandomTheme(setupParticipants)
+                    });
+                    addedCount++;
                 }
             });
-            if (added === 0 && parts.length > 0) showToast('NAME ALREADY REGISTERED.', 'info');
-            input.value = '';
-            input.focus();
-            renderSetupParticipants();
-        };
 
-        window.removeSetupParticipant = function(idx) {
-            setupParticipants.splice(idx, 1);
+            input.value = '';
             renderSetupParticipants();
+            if (addedCount === 0) {
+                showToast('PARTICIPANT ALREADY ON ROSTER.', 'error');
+            }
         };
 
         document.getElementById('setup-name-input').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
                 e.preventDefault();
-                window.addParticipantFromInput();
+                addParticipantFromInput();
             }
         });
 
+        window.removeSetupParticipant = function(index) {
+            setupParticipants.splice(index, 1);
+            renderSetupParticipants();
+        };
+
+        window.cycleSetupTheme = function(index) {
+            const item = setupParticipants[index];
+            if (!item) return;
+            const currIdx = THEME_KEYS.indexOf(item.cardTheme || 'cypress');
+            item.cardTheme = THEME_KEYS[(currIdx + 1) % THEME_KEYS.length];
+            renderSetupParticipants();
+        };
+
+        window.triggerSetupPhoto = function(index) {
+            pendingPhotoTarget = { mode: 'setup', index };
+            document.getElementById('photo-file-input').click();
+        };
+
+        function createDerangement(list) {
+            const n = list.length;
+            if (n < 2) return null;
+            const shuffled = [...list];
+            for (let attempt = 0; attempt < 200; attempt++) {
+                for (let i = n - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                if (shuffled.every((val, idx) => val !== list[idx])) {
+                    return shuffled;
+                }
+            }
+            return list.map((_, idx) => list[(idx + 1) % n]);
+        }
+
         window.handleCreateEvent = async function(e) {
             e.preventDefault();
-            if (!currentUser) return showToast('CONNECTING TO ARCHIVE. PLEASE WAIT.', 'error');
-
-            const leftover = document.getElementById('setup-name-input').value.trim();
-            if (leftover) window.addParticipantFromInput();
+            if (!currentUser || !eventDocRef) return;
 
             if (setupParticipants.length < 3) {
-                return showToast('MINIMUM 3 PARTICIPANTS REQUIRED.', 'error');
+                showToast('ADD AT LEAST 3 PARTICIPANTS TO LAUNCH.', 'error');
+                return;
             }
 
-            const title = document.getElementById('setup-title').value.trim() || 'Winter Exchange';
+            const title = document.getElementById('setup-title').value.trim() || 'Secret Santa';
             const budget = document.getElementById('setup-budget').value.trim();
-            const exchangeDate = document.getElementById('setup-date').value;
+            const exchangeDate = document.getElementById('setup-date').value.trim();
             const hostPin = document.getElementById('setup-host-pin').value.trim();
 
             if (!/^\d{4}$/.test(hostPin)) {
-                return showToast('HOST ADMIN PIN MUST BE 4 DIGITS.', 'error');
+                showToast('HOST PIN MUST BE EXACTLY 4 DIGITS.', 'error');
+                return;
             }
 
             const btn = document.getElementById('btn-create-event');
             btn.disabled = true;
-            btn.textContent = 'SEALING PACKS...';
+            btn.textContent = '[SEALING HONGBAO PACKS...]';
 
             try {
-                const assignments = generateDerangement(setupParticipants);
-                const participantsPayload = setupParticipants.map((name, idx) => ({
-                    id: `p_${idx}_${Date.now()}`,
-                    slotIndex: idx + 1,
-                    name,
-                    assignedTo: assignments[idx],
+                const names = setupParticipants.map(p => p.name);
+                const targets = createDerangement(names);
+                const now = Date.now();
+
+                const participantsPayload = setupParticipants.map((p, idx) => ({
+                    id: `p_${idx}_${Math.random().toString(36).slice(2, 8)}`,
+                    name: p.name,
+                    assignedTo: targets[idx],
+                    cardTheme: p.cardTheme || pickBalancedRandomTheme([]),
+                    photoData: p.photoData || null,
                     hasPicked: false,
+                    claimedByUid: null,
                     pin: null,
                     pickedAt: null
                 }));
 
                 await setDoc(eventDocRef, {
+                    sessionId: `sess_${now}_${Math.random().toString(36).slice(2, 8)}`,
                     title,
                     budget,
                     exchangeDate,
                     hostPin,
-                    createdAt: Date.now(),
+                    createdAt: now,
                     participants: participantsPayload
                 });
 
-                showToast('BOOSTER PACKS SEALED. ROSTER LIVE.', 'success');
+                removeLocalDeviceLock();
+                showToast('ROSTER SEALED AND LIVE.', 'success');
             } catch (err) {
                 console.error('Create event error:', err);
-                showToast('FAILED TO SAVE EVENT. TRY AGAIN.', 'error');
+                showToast('FAILED TO CREATE EVENT. TRY AGAIN.', 'error');
             } finally {
                 btn.disabled = false;
                 btn.textContent = '[SEAL HONGBAO PACKS AND LAUNCH ROSTER]';
@@ -1273,87 +1716,129 @@
         };
 
         // ---------------------------------------------------------
-        // 6. Live Shared Roster Rendering
+        // 5. Live Shared Roster Rendering
         // ---------------------------------------------------------
         function renderMainView(data) {
-            document.getElementById('display-title').textContent = data.title || 'Secret Santa';
-
-            const metaEl = document.getElementById('display-meta');
-            const metaItems = [];
-            if (data.budget) {
-                metaItems.push(`<span>BUDGET: <strong class="text-sumi">${escapeHtml(data.budget)}</strong></span>`);
-            }
-            if (data.exchangeDate) {
-                metaItems.push(`<span>EXCHANGE: <strong class="text-sumi">${escapeHtml(formatDate(data.exchangeDate))}</strong></span>`);
-            }
-            metaEl.innerHTML = metaItems.join('<span class="text-rule">|</span>');
-
-            const participants = data.participants || [];
+            const participants = Array.isArray(data.participants) ? data.participants : [];
             const total = participants.length;
-            const openedCount = participants.filter(p => p.hasPicked).length;
+            const opened = participants.filter(p => p.hasPicked).length;
 
-            const progressSummary = `${openedCount} / ${total} PACKS OPENED`;
-            document.getElementById('progress-text').textContent = progressSummary;
-            document.getElementById('header-progress-inline').textContent = `FORMOSA ARCHIVE | ${progressSummary}`;
+            document.getElementById('display-title').textContent = data.title || 'Secret Santa';
+            document.getElementById('progress-text').textContent = `${opened} / ${total} PACKS OPENED`;
+            document.getElementById('header-progress-inline').textContent = `FORMOSA ARCHIVE | ${opened}/${total} OPENED`;
 
-            // Render flat segmented progress bar
-            const segEl = document.getElementById('segmented-progress');
-            segEl.innerHTML = participants.map(p => `
+            const metaParts = [];
+            if (data.budget) metaParts.push(`<span>BUDGET: <strong class="text-sumi">${escapeHtml(data.budget)}</strong></span>`);
+            if (data.exchangeDate) metaParts.push(`<span>EXCHANGE: <strong class="text-sumi">${escapeHtml(formatDate(data.exchangeDate))}</strong></span>`);
+            document.getElementById('display-meta').innerHTML = metaParts.join('<span class="text-rule">|</span>');
+
+            // Flat segmented progress bar
+            const segContainer = document.getElementById('segmented-progress');
+            segContainer.innerHTML = participants.map(p => `
                 <div class="h-2.5 flex-1 border border-sumi ${p.hasPicked ? 'bg-jade' : 'bg-xuan'}"></div>
             `).join('');
 
-            // Render archival roster rows with Traditional Chinese stamp badges
+            // Strict one-pick-per-device lock status
+            const claimedByThisDevice = getDeviceClaimedParticipant(data);
+            const lockBanner = document.getElementById('device-lock-banner');
+            if (claimedByThisDevice) {
+                document.getElementById('device-lock-owner').textContent = claimedByThisDevice.name;
+                lockBanner.classList.remove('hidden');
+            } else {
+                lockBanner.classList.add('hidden');
+            }
+
+            // Roster table rows
             const listEl = document.getElementById('participants-list');
             listEl.innerHTML = participants.map((p, idx) => {
-                const slot = `${padTwo(idx + 1)}/${padTwo(total)}`;
-                const statusBadge = p.hasPicked
-                    ? `<span class="inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 bg-jade text-xuan border border-sumi">[開 OPENED]</span>`
-                    : `<span class="inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 bg-cinnabar text-xuan border border-sumi">[封 SEALED]</span>`;
+                const isOwnDevicePick = claimedByThisDevice && claimedByThisDevice.id === p.id;
+                const isLockedOut = Boolean(claimedByThisDevice && !isOwnDevicePick);
+
+                let badgeHtml = '';
+                if (isOwnDevicePick) {
+                    badgeHtml = `<span class="inline-block font-mono text-[11px] uppercase px-2 py-0.5 bg-jade text-xuan border border-sumi">[YOURS / 本人]</span>`;
+                } else if (isLockedOut) {
+                    badgeHtml = `<span class="inline-block font-mono text-[11px] uppercase px-2 py-0.5 bg-kraft text-tea border border-rule">[LOCKED / 無法代抽]</span>`;
+                } else if (p.hasPicked) {
+                    badgeHtml = `<span class="inline-block font-mono text-[11px] uppercase px-2 py-0.5 bg-bamboo text-jade border border-jade">[開 OPENED]</span>`;
+                } else {
+                    badgeHtml = `<span class="inline-block font-mono text-[11px] uppercase px-2 py-0.5 bg-cinnabar text-xuan border border-sumi">[封 SEALED]</span>`;
+                }
+
+                const rowClass = isLockedOut ? 'roster-row-locked' : 'roster-row';
+                const clickAttr = isLockedOut ? `onclick="handleLockedRowClick()"` : `onclick="handleParticipantClick('${p.id}')"`;
 
                 return `
-                    <div onclick="openParticipantFlow('${p.id}')" class="roster-row grid grid-cols-12 items-center px-4 py-4">
-                        <div class="col-span-2 sm:col-span-2 font-mono text-xs text-tea">${slot}</div>
-                        <div class="col-span-6 sm:col-span-7 font-serif text-2xl sm:text-3xl text-sumi leading-none truncate pr-2">${escapeHtml(p.name)}</div>
-                        <div class="col-span-4 sm:col-span-3 text-right">${statusBadge}</div>
+                    <div ${clickAttr} class="${rowClass} grid grid-cols-12 items-center px-4 py-3.5">
+                        <div class="col-span-2 sm:col-span-2 font-mono text-xs text-tea">${padTwo(idx + 1)}</div>
+                        <div class="col-span-6 sm:col-span-7 flex items-center gap-3 min-w-0">
+                            ${p.photoData
+                                ? `<img src="${p.photoData}" alt="${escapeHtml(p.name)}" class="w-8 h-8 object-cover border border-sumi shrink-0">`
+                                : `<div class="w-8 h-8 bg-bamboo border border-sumi flex items-center justify-center font-serif text-sm text-sumi shrink-0">${escapeHtml(p.name.charAt(0).toUpperCase())}</div>`
+                            }
+                            <span class="font-serif text-2xl sm:text-3xl text-sumi leading-none truncate">${escapeHtml(p.name)}</span>
+                        </div>
+                        <div class="col-span-4 sm:col-span-3 text-right">${badgeHtml}</div>
                     </div>
                 `;
             }).join('');
 
-            if (isAdminUnlocked) renderAdminChecklist(participants);
+            if (isAdminUnlocked) {
+                renderAdminChecklist(participants);
+            }
         }
 
         // ---------------------------------------------------------
-        // 7. Participant Flow (PIN Modals -> 3D Arena)
+        // 6. Participant Click & PIN Modal Handlers
         // ---------------------------------------------------------
-        window.openParticipantFlow = function(participantId) {
+        window.handleLockedRowClick = function() {
+            showToast('THIS DEVICE ALREADY CLAIMED A PACK. YOU CANNOT DRAW FOR OTHERS.', 'error');
+        };
+
+        window.handleParticipantClick = function(participantId) {
             if (!currentEventData) return;
-            const participant = currentEventData.participants.find(p => p.id === participantId);
-            if (!participant) return;
+            const participants = currentEventData.participants || [];
+            const p = participants.find(item => item.id === participantId);
+            if (!p) return;
 
-            activeParticipantId = participantId;
+            const claimedByThisDevice = getDeviceClaimedParticipant(currentEventData);
+            if (claimedByThisDevice && claimedByThisDevice.id !== p.id) {
+                showToast('THIS DEVICE ALREADY CLAIMED A PACK.', 'error');
+                return;
+            }
 
-            if (!participant.hasPicked) {
-                document.getElementById('pick-name-confirm').textContent = participant.name;
+            activeParticipantId = p.id;
+
+            if (p.hasPicked) {
+                document.getElementById('already-name').textContent = p.name;
+                document.getElementById('verify-pin-input').value = '';
+                document.getElementById('pin-reset-notice').classList.toggle('hidden', Boolean(p.pin));
+                document.getElementById('modal-verify-pin').classList.remove('hidden');
+                setTimeout(() => document.getElementById('verify-pin-input').focus(), 40);
+            } else {
+                document.getElementById('pick-name-confirm').textContent = p.name;
                 document.getElementById('pick-pin-input').value = '';
                 document.getElementById('modal-create-pin').classList.remove('hidden');
-                setTimeout(() => document.getElementById('pick-pin-input').focus(), 80);
-            } else {
-                document.getElementById('already-name').textContent = participant.name;
-                document.getElementById('verify-pin-input').value = '';
-                document.getElementById('pin-reset-notice').classList.toggle('hidden', participant.pin !== null);
-                document.getElementById('modal-verify-pin').classList.remove('hidden');
-                setTimeout(() => document.getElementById('verify-pin-input').focus(), 80);
+                setTimeout(() => document.getElementById('pick-pin-input').focus(), 40);
             }
         };
 
         window.enterPackArena = function() {
+            if (!currentEventData || !activeParticipantId) return;
             const pin = document.getElementById('pick-pin-input').value.trim();
             if (!/^\d{4}$/.test(pin)) {
-                return showToast('ENTER A 4-DIGIT NUMERIC PIN.', 'error');
+                showToast('ENTER A VALID 4-DIGIT PIN.', 'error');
+                return;
             }
-            const idx = currentEventData?.participants.findIndex(p => p.id === activeParticipantId);
-            if (idx === -1 || idx === undefined) return;
+
+            const idx = currentEventData.participants.findIndex(p => p.id === activeParticipantId);
+            if (idx === -1) return;
             const participant = currentEventData.participants[idx];
+            if (participant.hasPicked) {
+                closeModal('modal-create-pin');
+                showToast('THIS PACK WAS ALREADY OPENED.', 'error');
+                return;
+            }
 
             pendingPinForRip = pin;
             closeModal('modal-create-pin');
@@ -1362,60 +1847,570 @@
 
         window.verifyPinAndInspectCard = async function() {
             if (!currentEventData || !activeParticipantId) return;
+            const enteredPin = document.getElementById('verify-pin-input').value.trim();
+            if (!/^\d{4}$/.test(enteredPin)) {
+                showToast('ENTER A VALID 4-DIGIT PIN.', 'error');
+                return;
+            }
+
             const idx = currentEventData.participants.findIndex(p => p.id === activeParticipantId);
             if (idx === -1) return;
             const participant = currentEventData.participants[idx];
 
-            const enteredPin = document.getElementById('verify-pin-input').value.trim();
-
-            if (participant.pin === null) {
-                if (!/^\d{4}$/.test(enteredPin)) {
-                    return showToast('ENTER A NEW 4-DIGIT NUMERIC PIN.', 'error');
-                }
+            // If host reset the PIN, save the newly entered PIN
+            if (!participant.pin) {
                 try {
-                    await runTransaction(db, async (transaction) => {
-                        const snap = await transaction.get(eventDocRef);
-                        if (!snap.exists()) return;
-                        const data = snap.data();
-                        const updated = data.participants.map(p =>
-                            p.id === activeParticipantId ? { ...p, pin: enteredPin } : p
-                        );
-                        transaction.update(eventDocRef, { participants: updated });
-                    });
+                    await saveAdminParticipantPatch(participant.id, { pin: enteredPin });
                     showToast('NEW PIN SAVED.', 'success');
                 } catch {
-                    return showToast('COULD NOT SAVE PIN. TRY AGAIN.', 'error');
+                    showToast('FAILED TO SAVE NEW PIN.', 'error');
+                    return;
                 }
-            } else if (enteredPin !== participant.pin) {
-                return showToast('INCORRECT PIN. CONTACT HOST IF FORGOTTEN.', 'error');
+            } else if (participant.pin !== enteredPin) {
+                showToast('INCORRECT 4-DIGIT PIN.', 'error');
+                return;
             }
 
             closeModal('modal-verify-pin');
             openArenaForCardInspection(participant, idx + 1);
         };
 
+        document.getElementById('pick-pin-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') enterPackArena();
+        });
+        document.getElementById('verify-pin-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') verifyPinAndInspectCard();
+        });
+        document.getElementById('admin-pin-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') unlockAdminPanel();
+        });
+
         // ---------------------------------------------------------
-        // 8. 3D Booster Pack Opening & Swipe-to-Rip Mechanics
+        // 8. 3D Formosan Bonsai Selection & Booster Pack Opening
         // ---------------------------------------------------------
+        let bonsaiState = {
+            initialized: false,
+            running: false,
+            rafId: null,
+            scene: null,
+            camera: null,
+            renderer: null,
+            treeGroup: null,
+            packOrnaments: [],
+            raycaster: null,
+            pointer: null,
+            rotY: 0.28,
+            rotX: 0.14,
+            isDragging: false,
+            dragMoved: false,
+            lastX: 0,
+            lastY: 0,
+            hoveredIdx: -1,
+            picking: false,
+            flyAnim: null,
+            clockStart: 0
+        };
+
+        function createBoosterOrnamentMesh(colorDef) {
+            const group = new THREE.Group();
+
+            // Main foil pack body
+            const bodyGeo = new THREE.BoxGeometry(0.46, 0.72, 0.09);
+            const bodyMat = new THREE.MeshStandardMaterial({
+                color: colorDef.hex,
+                roughness: 0.42,
+                metalness: 0.25,
+                flatShading: true
+            });
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            group.add(body);
+
+            // Top and bottom antique brass crimp strips
+            const brassMat = new THREE.MeshStandardMaterial({
+                color: 0xA88438,
+                roughness: 0.32,
+                metalness: 0.65,
+                flatShading: true
+            });
+            const crimpGeo = new THREE.BoxGeometry(0.47, 0.065, 0.10);
+            const topCrimp = new THREE.Mesh(crimpGeo, brassMat);
+            topCrimp.position.y = 0.34;
+            group.add(topCrimp);
+
+            const botCrimp = new THREE.Mesh(crimpGeo, brassMat);
+            botCrimp.position.y = -0.34;
+            group.add(botCrimp);
+
+            // Front & back subtle brass border plaque + cinnabar seal dot
+            const trimMat = new THREE.MeshStandardMaterial({
+                color: 0xDFC88E,
+                roughness: 0.38,
+                metalness: 0.55
+            });
+            const frameGeo = new THREE.BoxGeometry(0.35, 0.52, 0.096);
+            const frame = new THREE.Mesh(frameGeo, trimMat);
+            group.add(frame);
+
+            const innerGeo = new THREE.BoxGeometry(0.31, 0.48, 0.102);
+            const inner = new THREE.Mesh(innerGeo, bodyMat);
+            group.add(inner);
+
+            // Central miniature brass emblem
+            const sealGeo = new THREE.BoxGeometry(0.11, 0.11, 0.108);
+            const sealMat = new THREE.MeshStandardMaterial({
+                color: 0xDFC88E,
+                roughness: 0.35,
+                metalness: 0.55
+            });
+            const seal = new THREE.Mesh(sealGeo, sealMat);
+            group.add(seal);
+
+            return { group, bodyMat, trimMat };
+        }
+
+        function buildBonsaiScene() {
+            const host = document.getElementById('bonsai-canvas-host');
+            const width = host.clientWidth || 520;
+            const height = host.clientHeight || 420;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xEAE1CE);
+
+            const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+            camera.position.set(0, 1.35, 6.9);
+            camera.lookAt(0, 0.75, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(width, height, false);
+            host.innerHTML = '';
+            host.appendChild(renderer.domElement);
+
+            // Warm museum / studio lighting
+            const ambient = new THREE.AmbientLight(0xF6EFE0, 0.78);
+            scene.add(ambient);
+
+            const keyLight = new THREE.DirectionalLight(0xFFF6E3, 0.92);
+            keyLight.position.set(5, 8, 6);
+            scene.add(keyLight);
+
+            const rimLight = new THREE.DirectionalLight(0xDFC88E, 0.45);
+            rimLight.position.set(-6, 4, -5);
+            scene.add(rimLight);
+
+            const treeGroup = new THREE.Group();
+            treeGroup.position.set(0, -1.55, 0);
+            scene.add(treeGroup);
+
+            // 1. Dark Sumi Wooden Display Stand (花台)
+            const standMat = new THREE.MeshStandardMaterial({ color: 0x242320, roughness: 0.8, flatShading: true });
+            const standTop = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.12, 1.85), standMat);
+            standTop.position.y = 0.12;
+            treeGroup.add(standTop);
+
+            [[-1.12, -0.74], [1.12, -0.74], [-1.12, 0.74], [1.12, 0.74]].forEach(([fx, fz]) => {
+                const foot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.18), standMat);
+                foot.position.set(fx, 0.03, fz);
+                treeGroup.add(foot);
+            });
+
+            // 2. Taiwanese Zisha Clay Rectangular Bonsai Pot (紫砂盆)
+            const potMat = new THREE.MeshStandardMaterial({ color: 0x5B3728, roughness: 0.72, flatShading: true });
+            const potBody = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.54, 1.48), potMat);
+            potBody.position.y = 0.45;
+            treeGroup.add(potBody);
+
+            const potRimMat = new THREE.MeshStandardMaterial({ color: 0xA88438, roughness: 0.45, metalness: 0.45, flatShading: true });
+            const potRim = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.08, 1.58), potRimMat);
+            potRim.position.y = 0.74;
+            treeGroup.add(potRim);
+
+            // Moss bed inside pot
+            const mossMat = new THREE.MeshStandardMaterial({ color: 0x2B523E, roughness: 0.92, flatShading: true });
+            const mossBed = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.08, 1.30), mossMat);
+            mossBed.position.y = 0.76;
+            treeGroup.add(mossBed);
+
+            // 3. Sculpted Gnarled Trunk & Sweeping Branches
+            const barkMat = new THREE.MeshStandardMaterial({ color: 0x4E3929, roughness: 0.88, flatShading: true });
+
+            function addBranchCurve(points, radiusStart, segments = 18) {
+                const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+                const geo = new THREE.TubeGeometry(curve, segments, radiusStart, 7, false);
+                const mesh = new THREE.Mesh(geo, barkMat);
+                treeGroup.add(mesh);
+            }
+
+            // Main S-curve bonsai trunk
+            addBranchCurve([
+                [0.05, 0.74, 0.02],
+                [-0.22, 1.25, 0.10],
+                [0.18, 1.85, -0.06],
+                [-0.08, 2.55, 0.06],
+                [0.06, 3.15, 0.00]
+            ], 0.15, 22);
+
+            // Sweeping primary branches
+            addBranchCurve([[-0.18, 1.38, 0.08], [-0.95, 1.62, 0.25], [-1.52, 1.82, 0.32]], 0.085, 14);
+            addBranchCurve([[0.15, 1.82, -0.04], [0.95, 2.02, 0.18], [1.58, 2.16, 0.22]], 0.085, 14);
+            addBranchCurve([[0.04, 2.25, -0.02], [-0.72, 2.52, -0.35], [-1.25, 2.74, -0.45]], 0.072, 14);
+            addBranchCurve([[-0.04, 2.48, 0.04], [0.68, 2.75, -0.32], [1.18, 2.95, -0.38]], 0.072, 14);
+            addBranchCurve([[0.02, 2.85, 0.02], [-0.25, 3.22, 0.36], [-0.45, 3.42, 0.45]], 0.06, 12);
+
+            // 4. Layered Formosan Cypress Foliage Pads (Faceted Cloud Pads)
+            const foliageShades = [0x1F4435, 0x1A362B, 0x295440];
+            const padConfigs = [
+                { pos: [-1.42, 1.98, 0.32], scale: [0.92, 0.34, 0.72], c: 0 },
+                { pos: [1.46, 2.32, 0.24],  scale: [0.96, 0.36, 0.75], c: 1 },
+                { pos: [-1.12, 2.90, -0.42], scale: [0.88, 0.34, 0.70], c: 2 },
+                { pos: [1.08, 3.12, -0.34], scale: [0.86, 0.34, 0.68], c: 0 },
+                { pos: [-0.36, 3.55, 0.38], scale: [0.80, 0.32, 0.66], c: 2 },
+                { pos: [0.16, 3.48, -0.08], scale: [0.98, 0.38, 0.78], c: 1 }
+            ];
+            padConfigs.forEach(cfg => {
+                const padGeo = new THREE.IcosahedronGeometry(0.68, 1);
+                const padMat = new THREE.MeshStandardMaterial({
+                    color: foliageShades[cfg.c],
+                    roughness: 0.85,
+                    flatShading: true
+                });
+                const pad = new THREE.Mesh(padGeo, padMat);
+                pad.position.set(cfg.pos[0], cfg.pos[1], cfg.pos[2]);
+                pad.scale.set(cfg.scale[0], cfg.scale[1], cfg.scale[2]);
+                treeGroup.add(pad);
+            });
+
+            // 5. Six Hanging Heritage-Colored 3D Booster Ornaments
+            const ornamentAnchors = [
+                { anchor: [-1.42, 1.78, 0.42], cordLen: 0.34, phase: 0.0 },
+                { anchor: [1.46,  2.12, 0.34], cordLen: 0.36, phase: 1.1 },
+                { anchor: [-1.05, 2.68, -0.35], cordLen: 0.38, phase: 2.2 },
+                { anchor: [1.02,  2.88, -0.28], cordLen: 0.34, phase: 3.3 },
+                { anchor: [-0.38, 3.28, 0.46], cordLen: 0.32, phase: 4.4 },
+                { anchor: [0.42,  2.36, 0.56], cordLen: 0.30, phase: 5.5 }
+            ];
+
+            const cordMat = new THREE.MeshStandardMaterial({ color: 0xDFC88E, roughness: 0.4, metalness: 0.6 });
+            const packOrnaments = [];
+
+            BONSAI_PACK_COLORS.forEach((colorDef, idx) => {
+                const cfg = ornamentAnchors[idx];
+                const pivot = new THREE.Group();
+                pivot.position.set(cfg.anchor[0], cfg.anchor[1], cfg.anchor[2]);
+
+                // Brass hanging cord
+                const cordGeo = new THREE.CylinderGeometry(0.012, 0.012, cfg.cordLen, 6);
+                const cord = new THREE.Mesh(cordGeo, cordMat);
+                cord.position.y = -cfg.cordLen / 2;
+                pivot.add(cord);
+
+                // Miniature 3D booster pack
+                const { group: packMesh, trimMat } = createBoosterOrnamentMesh(colorDef);
+                packMesh.position.y = -cfg.cordLen - 0.34;
+                // Tag all child meshes for raycasting
+                packMesh.traverse(child => {
+                    child.userData.ornamentIndex = idx;
+                });
+                pivot.add(packMesh);
+
+                treeGroup.add(pivot);
+                packOrnaments.push({
+                    index: idx,
+                    colorDef,
+                    pivot,
+                    cord,
+                    packMesh,
+                    trimMat,
+                    anchor: new THREE.Vector3(...cfg.anchor),
+                    cordLen: cfg.cordLen,
+                    phase: cfg.phase
+                });
+            });
+
+            bonsaiState.scene = scene;
+            bonsaiState.camera = camera;
+            bonsaiState.renderer = renderer;
+            bonsaiState.treeGroup = treeGroup;
+            bonsaiState.packOrnaments = packOrnaments;
+            bonsaiState.raycaster = new THREE.Raycaster();
+            bonsaiState.pointer = new THREE.Vector2();
+            bonsaiState.initialized = true;
+
+            bindBonsaiCanvasEvents(renderer.domElement);
+        }
+
+        function bindBonsaiCanvasEvents(canvas) {
+            let downX = 0;
+            let downY = 0;
+
+            function updatePointerNDC(e) {
+                const rect = canvas.getBoundingClientRect();
+                bonsaiState.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                bonsaiState.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            }
+
+            function hitTestOrnament() {
+                bonsaiState.raycaster.setFromCamera(bonsaiState.pointer, bonsaiState.camera);
+                const targets = bonsaiState.packOrnaments.map(o => o.packMesh);
+                const hits = bonsaiState.raycaster.intersectObjects(targets, true);
+                if (hits.length > 0 && hits[0].object.userData.ornamentIndex !== undefined) {
+                    return hits[0].object.userData.ornamentIndex;
+                }
+                return -1;
+            }
+
+            canvas.addEventListener('pointerdown', (e) => {
+                if (bonsaiState.picking) return;
+                canvas.setPointerCapture(e.pointerId);
+                bonsaiState.isDragging = true;
+                bonsaiState.dragMoved = false;
+                downX = e.clientX;
+                downY = e.clientY;
+                bonsaiState.lastX = e.clientX;
+                bonsaiState.lastY = e.clientY;
+                getAudioCtx();
+            });
+
+            canvas.addEventListener('pointermove', (e) => {
+                if (bonsaiState.picking) return;
+                if (bonsaiState.isDragging) {
+                    const dx = e.clientX - bonsaiState.lastX;
+                    const dy = e.clientY - bonsaiState.lastY;
+                    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 7) {
+                        bonsaiState.dragMoved = true;
+                    }
+                    bonsaiState.rotY += dx * 0.0085;
+                    bonsaiState.rotX = Math.max(-0.22, Math.min(0.42, bonsaiState.rotX + dy * 0.005));
+                    bonsaiState.lastX = e.clientX;
+                    bonsaiState.lastY = e.clientY;
+                } else if (e.pointerType === 'mouse') {
+                    updatePointerNDC(e);
+                    const hitIdx = hitTestOrnament();
+                    bonsaiState.hoveredIdx = hitIdx;
+                    canvas.style.cursor = hitIdx !== -1 ? 'pointer' : 'grab';
+                    const labelEl = document.getElementById('bonsai-hover-label');
+                    if (hitIdx !== -1) {
+                        labelEl.textContent = bonsaiState.packOrnaments[hitIdx].colorDef.label;
+                    } else {
+                        labelEl.textContent = '6 EDITIONS HANGING';
+                    }
+                }
+            });
+
+            canvas.addEventListener('pointerup', (e) => {
+                if (!bonsaiState.isDragging) return;
+                bonsaiState.isDragging = false;
+                if (!bonsaiState.dragMoved && !bonsaiState.picking) {
+                    updatePointerNDC(e);
+                    const hitIdx = hitTestOrnament();
+                    if (hitIdx !== -1) {
+                        selectBonsaiPack(hitIdx);
+                    }
+                }
+            });
+        }
+
+        function resetBonsaiOrnaments() {
+            bonsaiState.picking = false;
+            bonsaiState.flyAnim = null;
+            bonsaiState.hoveredIdx = -1;
+            bonsaiState.rotY = 0.28;
+            bonsaiState.rotX = 0.14;
+            document.getElementById('bonsai-hover-label').textContent = '6 EDITIONS HANGING';
+
+            bonsaiState.packOrnaments.forEach(orn => {
+                if (orn.packMesh.parent !== orn.pivot) {
+                    bonsaiState.scene.remove(orn.packMesh);
+                    orn.pivot.add(orn.packMesh);
+                }
+                orn.cord.visible = true;
+                orn.packMesh.position.set(0, -orn.cordLen - 0.34, 0);
+                orn.packMesh.rotation.set(0, 0, 0);
+                orn.packMesh.scale.set(1, 1, 1);
+            });
+        }
+
+        function selectBonsaiPack(idx) {
+            const orn = bonsaiState.packOrnaments[idx];
+            if (!orn || bonsaiState.picking) return;
+
+            bonsaiState.picking = true;
+            playBonsaiPluckSound();
+            document.getElementById('bonsai-hover-label').textContent = `SELECTED: ${orn.colorDef.label}`;
+
+            // Detach chosen booster from its branch into world space for smooth flight to camera
+            const worldPos = new THREE.Vector3();
+            const worldQuat = new THREE.Quaternion();
+            orn.packMesh.getWorldPosition(worldPos);
+            orn.packMesh.getWorldQuaternion(worldQuat);
+
+            orn.cord.visible = false;
+            orn.pivot.remove(orn.packMesh);
+            bonsaiState.scene.add(orn.packMesh);
+            orn.packMesh.position.copy(worldPos);
+            orn.packMesh.quaternion.copy(worldQuat);
+
+            // Target directly in front of the camera
+            const targetPos = new THREE.Vector3(0, 1.18, 4.45);
+
+            bonsaiState.flyAnim = {
+                ornament: orn,
+                startTime: performance.now(),
+                duration: 820,
+                startPos: worldPos.clone(),
+                targetPos,
+                startRotY: orn.packMesh.rotation.y
+            };
+        }
+
+        function resizeBonsaiRenderer() {
+            if (!bonsaiState.initialized || !bonsaiState.renderer || !bonsaiState.camera) return;
+            const host = document.getElementById('bonsai-canvas-host');
+            const w = host.clientWidth;
+            const h = host.clientHeight;
+            if (w > 0 && h > 0) {
+                bonsaiState.camera.aspect = w / h;
+                bonsaiState.camera.updateProjectionMatrix();
+                bonsaiState.renderer.setSize(w, h, false);
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (bonsaiState.running) resizeBonsaiRenderer();
+        });
+
+        function animateBonsai(now) {
+            if (!bonsaiState.running) return;
+            bonsaiState.rafId = requestAnimationFrame(animateBonsai);
+
+            const t = (now - bonsaiState.clockStart) * 0.001;
+
+            // Gentle idle rotation when user is not dragging or mid-selection
+            if (!bonsaiState.isDragging && !bonsaiState.picking) {
+                bonsaiState.rotY += 0.0032;
+            }
+            bonsaiState.treeGroup.rotation.y = bonsaiState.rotY;
+            bonsaiState.treeGroup.rotation.x = bonsaiState.rotX;
+
+            // Gentle pendulum sway on hanging booster ornaments
+            bonsaiState.packOrnaments.forEach((orn, idx) => {
+                if (bonsaiState.flyAnim && bonsaiState.flyAnim.ornament.index === idx) return;
+                orn.pivot.rotation.z = Math.sin(t * 1.45 + orn.phase) * 0.055;
+                orn.pivot.rotation.x = Math.cos(t * 1.15 + orn.phase) * 0.035;
+                const targetScale = (bonsaiState.hoveredIdx === idx && !bonsaiState.picking) ? 1.16 : 1.0;
+                orn.packMesh.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.18);
+            });
+
+            // Fly-to-camera animation for the selected booster pack
+            if (bonsaiState.flyAnim) {
+                const anim = bonsaiState.flyAnim;
+                const rawP = Math.min(1, (now - anim.startTime) / anim.duration);
+                const ease = 1 - Math.pow(1 - rawP, 3);
+
+                anim.ornament.packMesh.position.lerpVectors(anim.startPos, anim.targetPos, ease);
+                const scaleVal = 1 + ease * 1.45;
+                anim.ornament.packMesh.scale.set(scaleVal, scaleVal, scaleVal);
+                anim.ornament.packMesh.rotation.set(
+                    (1 - ease) * 0.25,
+                    anim.startRotY + ease * Math.PI * 2,
+                    0
+                );
+
+                if (rawP >= 1) {
+                    const chosenColor = anim.ornament.colorDef;
+                    stopBonsaiStage();
+                    transitionBonsaiToBooster(chosenColor);
+                    return;
+                }
+            }
+
+            bonsaiState.renderer.render(bonsaiState.scene, bonsaiState.camera);
+        }
+
+        function startBonsaiStage() {
+            document.getElementById('stage-bonsai').classList.remove('hidden');
+            document.getElementById('stage-booster').classList.add('hidden');
+            document.getElementById('stage-card').classList.add('hidden');
+
+            try {
+                if (typeof THREE === 'undefined') throw new Error('NO_THREE');
+                if (!bonsaiState.initialized) {
+                    buildBonsaiScene();
+                }
+                document.getElementById('bonsai-fallback').classList.add('hidden');
+                resizeBonsaiRenderer();
+                resetBonsaiOrnaments();
+                bonsaiState.running = true;
+                bonsaiState.clockStart = performance.now();
+                bonsaiState.rafId = requestAnimationFrame(animateBonsai);
+            } catch (err) {
+                console.warn('3D Bonsai fallback:', err);
+                const fb = document.getElementById('bonsai-fallback');
+                const grid = document.getElementById('bonsai-fallback-grid');
+                grid.innerHTML = BONSAI_PACK_COLORS.map((c, i) => `
+                    <button onclick="selectFallbackBonsaiColor(${i})" class="ui-btn border border-sumi p-3 text-left" style="background-color:${c.bg};color:#F3EDE0;">
+                        <span class="block font-tc text-sm font-bold">${c.tcShort}</span>
+                        <span class="block font-mono text-[10px] uppercase mt-1 text-champagne">${c.key}</span>
+                    </button>
+                `).join('');
+                fb.classList.remove('hidden');
+            }
+        }
+
+        window.selectFallbackBonsaiColor = function(idx) {
+            const colorDef = BONSAI_PACK_COLORS[idx] || BONSAI_PACK_COLORS[0];
+            playBonsaiPluckSound();
+            transitionBonsaiToBooster(colorDef);
+        };
+
+        function stopBonsaiStage() {
+            bonsaiState.running = false;
+            if (bonsaiState.rafId) {
+                cancelAnimationFrame(bonsaiState.rafId);
+                bonsaiState.rafId = null;
+            }
+        }
+
+        function applyBoosterPackColor(colorDef) {
+            const c = colorDef || BONSAI_PACK_COLORS[0];
+            const booster = document.getElementById('booster-3d');
+            booster.style.setProperty('--pack-bg', c.bg);
+            booster.style.setProperty('--pack-side', c.side);
+            document.getElementById('pack-edition-tc').textContent = c.tcShort;
+        }
+
+        function transitionBonsaiToBooster(colorDef) {
+            applyBoosterPackColor(colorDef);
+            document.getElementById('stage-bonsai').classList.add('hidden');
+            document.getElementById('stage-booster').classList.remove('hidden');
+            document.getElementById('arena-stage-label').textContent = `${colorDef.tcShort} // NO. ${padTwo(activeArenaSlot)}`;
+
+            const booster = document.getElementById('booster-3d');
+            booster.classList.remove('pack-exit', 'pack-arrive');
+            void booster.offsetWidth;
+            booster.classList.add('pack-arrive');
+        }
+
         function openArenaForPackOpening(participant, slotNumber) {
             ripCompleted = false;
             isRipping = false;
             ripProgress = 0;
+            activeArenaParticipant = participant;
+            activeArenaSlot = slotNumber;
 
             document.getElementById('arena-player-badge').textContent = participant.name.toUpperCase();
-            document.getElementById('arena-stage-label').textContent = `開運交換禮封包 // NO. ${padTwo(slotNumber)}`;
+            document.getElementById('arena-stage-label').textContent = `盆栽選包 // BONSAI SELECTION`;
             document.getElementById('pack-slot-label').textContent = `NO. ${padTwo(slotNumber)}`;
             document.getElementById('pack-holder-name').textContent = participant.name.toUpperCase();
 
-            document.getElementById('stage-booster').classList.remove('hidden');
-            document.getElementById('stage-card').classList.add('hidden');
             document.getElementById('btn-flip-card').classList.add('hidden');
             document.getElementById('btn-arena-done').classList.add('hidden');
             document.getElementById('btn-arena-close').classList.remove('hidden');
 
             const booster = document.getElementById('booster-3d');
-            booster.classList.remove('pack-exit');
+            booster.classList.remove('pack-exit', 'pack-arrive');
             booster.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            applyBoosterPackColor(BONSAI_PACK_COLORS[0]);
 
             const strip = document.getElementById('pack-top-strip');
             strip.classList.remove('strip-detached');
@@ -1426,14 +2421,18 @@
             document.getElementById('pull-tab').classList.remove('hidden');
 
             document.getElementById('arena-overlay').classList.remove('hidden');
+            startBonsaiStage();
         }
 
         function openArenaForCardInspection(participant, slotNumber) {
-            populateCard(participant.assignedTo, participant.name, slotNumber);
+            stopBonsaiStage();
+            const recipientObj = currentEventData?.participants?.find(p => p.name === participant.assignedTo) || null;
+            populateCard(participant.assignedTo, participant.name, slotNumber, recipientObj);
 
             document.getElementById('arena-player-badge').textContent = participant.name.toUpperCase();
             document.getElementById('arena-stage-label').textContent = `FORMOSA ARCHIVE // NO. ${padTwo(slotNumber)}`;
 
+            document.getElementById('stage-bonsai').classList.add('hidden');
             document.getElementById('stage-booster').classList.add('hidden');
             document.getElementById('stage-card').classList.remove('hidden');
             document.getElementById('btn-flip-card').classList.remove('hidden');
@@ -1449,12 +2448,49 @@
         }
 
         window.closeArena = function() {
+            stopBonsaiStage();
             document.getElementById('arena-overlay').classList.add('hidden');
             activeParticipantId = null;
             pendingPinForRip = null;
         };
 
-        function populateCard(targetName, giverName, slotNumber) {
+        function applyCardTheme(themeKey) {
+            const theme = CARD_THEMES[themeKey] || CARD_THEMES.cypress;
+            const frontEl = document.getElementById('card-front-face');
+            frontEl.style.setProperty('--card-bg', theme.bg);
+            frontEl.style.setProperty('--card-photo-bg', theme.photoBg);
+            frontEl.style.setProperty('--card-border', theme.border);
+            frontEl.style.setProperty('--card-accent', theme.accent);
+            frontEl.style.setProperty('--card-text', theme.text);
+            frontEl.style.setProperty('--card-muted', theme.muted);
+
+            frontEl.querySelectorAll('.card-corner-stroke').forEach(path => {
+                path.setAttribute('stroke', theme.accent);
+            });
+            document.getElementById('card-name-rule').style.backgroundColor = theme.border;
+            document.getElementById('card-chop-stamp').textContent = theme.chop;
+            document.getElementById('card-edition-val').textContent = theme.label;
+        }
+
+        function populateCard(targetName, giverName, slotNumber, recipientObj = null) {
+            // Apply recipient's custom card color theme
+            const themeKey = recipientObj?.cardTheme || THEME_KEYS[(slotNumber - 1) % THEME_KEYS.length];
+            applyCardTheme(themeKey);
+
+            // Render recipient portrait photo or archival monogram fallback
+            const imgEl = document.getElementById('card-portrait-img');
+            const fallbackEl = document.getElementById('card-portrait-fallback');
+            if (recipientObj?.photoData) {
+                imgEl.src = recipientObj.photoData;
+                imgEl.classList.remove('hidden');
+                fallbackEl.classList.add('hidden');
+            } else {
+                imgEl.src = '';
+                imgEl.classList.add('hidden');
+                document.getElementById('card-portrait-initial').textContent = (targetName || 'S').charAt(0).toUpperCase();
+                fallbackEl.classList.remove('hidden');
+            }
+
             document.getElementById('card-serial').textContent = `FORMOSA ARCHIVE // NO. ${padTwo(slotNumber)}`;
             document.getElementById('card-target-name').textContent = targetName;
             document.getElementById('card-giver-val').textContent = (giverName || 'PARTICIPANT').toUpperCase();
@@ -1481,6 +2517,7 @@
         const boosterEl = document.getElementById('booster-3d');
         boosterEl.addEventListener('pointermove', (e) => {
             if (isRipping || ripCompleted) return;
+            boosterEl.classList.remove('pack-arrive');
             const rect = boosterEl.getBoundingClientRect();
             const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
             const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
@@ -1576,11 +2613,20 @@
             let assignedName = null;
             let giverName = null;
             let slotNumber = 1;
+            let currentSessionId = getEventSessionId(currentEventData);
             try {
                 await runTransaction(db, async (transaction) => {
                     const snap = await transaction.get(eventDocRef);
                     if (!snap.exists()) throw new Error('EVENT_MISSING');
                     const data = snap.data();
+                    currentSessionId = getEventSessionId(data);
+
+                    // Enforce strict one-pick-per-device at the database level
+                    const existingUidClaim = data.participants.find(
+                        p => p.hasPicked && p.claimedByUid && p.claimedByUid === currentUser.uid && p.id !== activeParticipantId
+                    );
+                    if (existingUidClaim) throw new Error('DEVICE_ALREADY_CLAIMED');
+
                     const idx = data.participants.findIndex(p => p.id === activeParticipantId);
                     if (idx === -1) throw new Error('NOT_FOUND');
                     if (data.participants[idx].hasPicked) throw new Error('ALREADY_PICKED');
@@ -1592,14 +2638,20 @@
                     updated[idx] = {
                         ...updated[idx],
                         hasPicked: true,
+                        claimedByUid: currentUser.uid,
                         pin: pendingPinForRip,
                         pickedAt: Date.now()
                     };
                     transaction.update(eventDocRef, { participants: updated });
                 });
+
+                writeLocalDeviceLock(currentSessionId, activeParticipantId, giverName);
             } catch (err) {
                 console.error('Rip transaction error:', err);
-                showToast(err.message === 'ALREADY_PICKED' ? 'THIS PACK WAS ALREADY OPENED.' : 'FAILED TO RECORD DRAW. TRY AGAIN.', 'error');
+                const msg = err.message === 'DEVICE_ALREADY_CLAIMED'
+                    ? 'THIS DEVICE ALREADY CLAIMED A PACK.'
+                    : (err.message === 'ALREADY_PICKED' ? 'THIS PACK WAS ALREADY OPENED.' : 'FAILED TO RECORD DRAW. TRY AGAIN.');
+                showToast(msg, 'error');
                 closeArena();
                 return;
             }
@@ -1610,7 +2662,8 @@
 
             setTimeout(() => {
                 document.getElementById('stage-booster').classList.add('hidden');
-                populateCard(assignedName, giverName, slotNumber);
+                const recipientObj = currentEventData?.participants?.find(p => p.name === assignedName) || null;
+                populateCard(assignedName, giverName, slotNumber, recipientObj);
                 document.getElementById('arena-stage-label').textContent = `FORMOSA ARCHIVE // NO. ${padTwo(slotNumber)}`;
 
                 const stageCard = document.getElementById('stage-card');
@@ -1709,21 +2762,66 @@
 
         function renderAdminChecklist(participants) {
             const listEl = document.getElementById('admin-checklist');
-            listEl.innerHTML = participants.map((p, idx) => `
-                <div class="px-3.5 py-2.5 border-b border-sumi flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="font-mono text-xs text-tea">${padTwo(idx + 1)}</span>
-                        <span class="text-sm font-medium text-sumi truncate">${escapeHtml(p.name)}</span>
+            listEl.innerHTML = participants.map((p, idx) => {
+                const theme = CARD_THEMES[p.cardTheme] || CARD_THEMES.cypress;
+                return `
+                    <div class="px-3.5 py-2.5 border-b border-sumi flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="font-mono text-xs text-tea">${padTwo(idx + 1)}</span>
+                            ${p.photoData
+                                ? `<img src="${p.photoData}" alt="${escapeHtml(p.name)}" class="w-7 h-7 object-cover border border-sumi shrink-0">`
+                                : `<div class="w-7 h-7 bg-xuan border border-sumi flex items-center justify-center font-serif text-xs text-tea shrink-0">${escapeHtml(p.name.charAt(0).toUpperCase())}</div>`
+                            }
+                            <span class="text-sm font-medium text-sumi truncate">${escapeHtml(p.name)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="adminCycleTheme('${p.id}')" class="ui-btn ui-btn-secondary font-mono text-[10px] uppercase px-2 py-1 inline-flex items-center gap-1" title="Change card color">
+                                <span class="inline-block w-2 h-2 border border-sumi" style="background-color:${theme.swatch};"></span>
+                                <span>${theme.shortLabel}</span>
+                            </button>
+                            <button onclick="adminTriggerPhoto('${p.id}')" class="ui-btn ui-btn-secondary font-mono text-[10px] uppercase px-2 py-1">
+                                ${p.photoData ? '[PHOTO]' : '[+ PHOTO]'}
+                            </button>
+                            ${p.hasPicked
+                                ? `<button onclick="resetParticipantPin('${p.id}')" class="ui-btn ui-btn-secondary font-mono text-[10px] uppercase px-2 py-1">[RESET PIN]</button>`
+                                : `<span class="font-mono text-[10px] uppercase text-cinnabar px-1">[封 SEALED]</span>`
+                            }
+                        </div>
                     </div>
-                    <div class="shrink-0">
-                        ${p.hasPicked
-                            ? `<button onclick="resetParticipantPin('${p.id}')" class="ui-btn ui-btn-secondary font-mono text-[11px] uppercase px-2.5 py-1">[RESET PIN]</button>`
-                            : `<span class="font-mono text-[11px] uppercase text-cinnabar">[封 SEALED]</span>`
-                        }
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
+
+        async function saveAdminParticipantPatch(participantId, patch) {
+            if (!currentUser || !currentEventData) return;
+            await runTransaction(db, async (transaction) => {
+                const snap = await transaction.get(eventDocRef);
+                if (!snap.exists()) return;
+                const data = snap.data();
+                const updated = data.participants.map(p =>
+                    p.id === participantId ? { ...p, ...patch } : p
+                );
+                transaction.update(eventDocRef, { participants: updated });
+            });
+        }
+
+        window.adminCycleTheme = async function(participantId) {
+            const target = currentEventData?.participants?.find(p => p.id === participantId);
+            if (!target) return;
+            const currIdx = THEME_KEYS.indexOf(target.cardTheme || 'cypress');
+            const nextTheme = THEME_KEYS[(currIdx + 1) % THEME_KEYS.length];
+            try {
+                await saveAdminParticipantPatch(participantId, { cardTheme: nextTheme });
+                showToast(`CARD THEME SET TO ${CARD_THEMES[nextTheme].label}.`, 'success');
+            } catch {
+                showToast('FAILED TO UPDATE CARD THEME.', 'error');
+            }
+        };
+
+        window.adminTriggerPhoto = function(participantId) {
+            pendingPhotoTarget = { mode: 'admin', participantId };
+            document.getElementById('photo-file-input').click();
+        };
 
         window.resetParticipantPin = async function(participantId) {
             if (!currentUser || !currentEventData) return;
@@ -1762,9 +2860,32 @@
             document.getElementById('btn-show-reset-confirm').classList.toggle('hidden', show);
         };
 
+        window.clearThisDeviceLock = async function() {
+            if (!currentUser || !currentEventData) return;
+            removeLocalDeviceLock();
+            try {
+                await runTransaction(db, async (transaction) => {
+                    const snap = await transaction.get(eventDocRef);
+                    if (!snap.exists()) return;
+                    const data = snap.data();
+                    const updated = data.participants.map(p =>
+                        p.claimedByUid === currentUser.uid ? { ...p, claimedByUid: null } : p
+                    );
+                    transaction.update(eventDocRef, { participants: updated });
+                });
+                showToast('DEVICE LOCK CLEARED FOR THIS BROWSER.', 'success');
+            } catch {
+                showToast('FAILED TO CLEAR DEVICE LOCK.', 'error');
+            }
+        };
+
         window.executeResetEvent = async function() {
             if (!currentUser || !currentEventData) return;
-            setupParticipants = currentEventData.participants.map(p => p.name);
+            setupParticipants = currentEventData.participants.map(p => ({
+                name: p.name,
+                photoData: p.photoData || null,
+                cardTheme: p.cardTheme || pickBalancedRandomTheme([])
+            }));
             document.getElementById('setup-title').value = currentEventData.title || 'Winter Exchange 2026';
             document.getElementById('setup-budget').value = currentEventData.budget || '';
             document.getElementById('setup-date').value = currentEventData.exchangeDate || '';
@@ -1773,6 +2894,7 @@
 
             try {
                 await deleteDoc(eventDocRef);
+                removeLocalDeviceLock();
                 isAdminUnlocked = false;
                 closeModal('modal-admin');
                 showToast('EVENT RESET. READY TO RESHUFFLE.', 'info');
