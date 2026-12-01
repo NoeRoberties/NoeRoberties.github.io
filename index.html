@@ -144,6 +144,12 @@
         .roster-row:hover {
             background-color: #EAE1CE;
         }
+        .roster-row-locked {
+            background-color: #EAE1CE;
+            border-bottom: 1px solid #B8AC96;
+            cursor: not-allowed;
+            opacity: 0.62;
+        }
 
         .ui-input {
             background-color: #F3EDE0;
@@ -609,6 +615,14 @@
                     <p class="font-mono text-[11px] text-tea">[封 SEALED]: OPEN PACK ONCE | [開 OPENED]: INSPECT CARD WITH PIN</p>
                 </div>
 
+                <!-- Device Lock Archival Banner (Shown once this browser has claimed a pack) -->
+                <div id="device-lock-banner" class="hidden border-2 border-sumi bg-kraft px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <p class="font-mono text-xs text-sumi leading-relaxed">
+                        <span class="inline-block bg-jade text-xuan border border-sumi px-2 py-0.5 mr-2 font-semibold">[已領取 / DEVICE LOCKED]</span>
+                        This browser is bound to <strong id="device-lock-owner" class="text-cinnabar uppercase"></strong>. You can only inspect your own card and cannot draw for another person.
+                    </p>
+                </div>
+
                 <!-- Archival Roster Table -->
                 <div class="border-2 border-sumi border-b-0 bg-xuan">
                     <div class="grid grid-cols-12 px-4 py-2.5 bg-kraft border-b border-sumi font-mono text-[11px] uppercase tracking-wider text-sumi">
@@ -940,16 +954,21 @@
                     </div>
 
                     <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-mono text-xs uppercase tracking-wider text-sumi">LIVE PACK STATUS</span>
-                            <span class="font-mono text-[11px] text-tea">MATCHES HIDDEN</span>
-                        </div>
-                        <div id="admin-checklist" class="border border-sumi border-b-0 bg-bamboo">
-                            <!-- Admin rows injected here -->
-                        </div>
+                        <p class="font-mono text-xs uppercase tracking-wider text-sumi mb-2">ROSTER STATUS (SPOILER-FREE)</p>
+                        <div id="admin-checklist" class="border border-sumi border-b-0 bg-bamboo max-h-56 overflow-y-auto"></div>
                     </div>
 
-                    <div class="pt-4 border-t border-sumi">
+                    <div class="pt-4 border-t border-sumi space-y-3">
+                        <div class="p-4 bg-bamboo border border-sumi flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <p class="font-mono text-xs uppercase tracking-wider text-sumi">SHARED DEVICE OVERRIDE</p>
+                                <p class="text-xs text-tea mt-0.5">Clear the draw lock on this browser so another friend can draw on this device.</p>
+                            </div>
+                            <button onclick="clearThisDeviceLock()" class="ui-btn ui-btn-secondary font-mono text-xs uppercase tracking-wider px-4 py-2 shrink-0">
+                                [CLEAR THIS DEVICE LOCK]
+                            </button>
+                        </div>
+
                         <div id="reset-confirm-box" class="hidden mb-3 p-4 bg-bamboo border-2 border-cinnabar">
                             <p class="font-mono text-xs uppercase tracking-wider text-cinnabar mb-1">CONFIRM FULL RESET</p>
                             <p class="text-xs text-tea mb-3">All opened packs will be cleared and you will return to the setup wizard.</p>
@@ -980,18 +999,38 @@
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ---------------------------------------------------------
+        // 0. SELF-HOSTING FIREBASE CONFIGURATION
+        // To publish on Netlify, GitHub Pages, or Google Sites:
+        // Replace `null` below with your Firebase Web App config object.
+        // Leave as `null` when running inside the preview environment.
+        // ---------------------------------------------------------
+        const MANUAL_FIREBASE_CONFIG = null;
+        /*
+        const MANUAL_FIREBASE_CONFIG = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT.firebasestorage.app",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+        */
+        const MANUAL_APP_ID = 'secret-santa-formosa-2026';
+
+        // ---------------------------------------------------------
         // 1. Global State
         // ---------------------------------------------------------
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const DEVICE_LOCK_KEY = 'secret_santa_device_lock_v1';
         const firebaseConfig = {
-          apiKey: "AIzaSyB4x5lnMP5-Qp00XVk6rgJ0Nr2GCYyquqU",
-          authDomain: "ronde-des-lutins-taiwan.firebaseapp.com",
-          projectId: "ronde-des-lutins-taiwan",
-          storageBucket: "ronde-des-lutins-taiwan.firebasestorage.app",
-          messagingSenderId: "808178839045",
-          appId: "1:808178839045:web:741f4770e92119d4f2366c",
-          measurementId: "G-4LN16CEBT3"
+        apiKey: "AIzaSyB4x5lnMP5-Qp00XVk6rgJ0Nr2GCYyquqU",
+        authDomain: "ronde-des-lutins-taiwan.firebaseapp.com",
+        projectId: "ronde-des-lutins-taiwan",
+        storageBucket: "ronde-des-lutins-taiwan.firebasestorage.app",
+        messagingSenderId: "808178839045",
+        appId: "1:808178839045:web:741f4770e92119d4f2366c",
+        measurementId: "G-4LN16CEBT3"
         };
+        const appId = MANUAL_FIREBASE_CONFIG ? MANUAL_APP_ID : (typeof __app_id !== 'undefined' ? __app_id : MANUAL_APP_ID);
 
         let db = null;
         let auth = null;
@@ -1011,14 +1050,71 @@
         let ripProgress = 0;
 
         // ---------------------------------------------------------
-        // 2. Web Audio API Synthesizer (No external sound URLs)
+        // 1B. Device Lock Helpers (LocalStorage + Firestore UID)
+        // ---------------------------------------------------------
+        function getEventSessionId(data) {
+            return data?.sessionId || String(data?.createdAt || 'default');
+        }
+
+        function readLocalDeviceLock() {
+            try {
+                const raw = localStorage.getItem(DEVICE_LOCK_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function writeLocalDeviceLock(sessionId, participantId, participantName) {
+            try {
+                localStorage.setItem(DEVICE_LOCK_KEY, JSON.stringify({
+                    sessionId,
+                    participantId,
+                    participantName
+                }));
+            } catch {
+                // Ignore if localStorage is blocked by iframe policy
+            }
+        }
+
+        function removeLocalDeviceLock() {
+            try {
+                localStorage.removeItem(DEVICE_LOCK_KEY);
+            } catch {
+                // Ignore
+            }
+        }
+
+        function getDeviceClaimedParticipant(data) {
+            if (!data || !Array.isArray(data.participants)) return null;
+            const sessionId = getEventSessionId(data);
+
+            // 1. Check Firestore UID match first
+            if (currentUser?.uid) {
+                const byUid = data.participants.find(p => p.hasPicked && p.claimedByUid === currentUser.uid);
+                if (byUid) return byUid;
+            }
+
+            // 2. Check localStorage match for this exact event session
+            const stored = readLocalDeviceLock();
+            if (stored && stored.sessionId === sessionId) {
+                const byLocal = data.participants.find(p => p.id === stored.participantId && p.hasPicked);
+                if (byLocal) return byLocal;
+            }
+
+            return null;
+        }
+
+        // ---------------------------------------------------------
+        // 2. Subtle Tactile Web Audio (Paper Rip + Card Slide + Chime)
         // ---------------------------------------------------------
         let audioCtx = null;
+
         function getAudioCtx() {
             if (!isSoundEnabled) return null;
             if (!audioCtx) {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (AudioCtx) audioCtx = new AudioCtx();
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
             }
             if (audioCtx && audioCtx.state === 'suspended') {
                 audioCtx.resume();
@@ -1242,6 +1338,7 @@
             btn.textContent = 'SEALING PACKS...';
 
             try {
+                const sessionId = `sess_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
                 const assignments = generateDerangement(setupParticipants);
                 const participantsPayload = setupParticipants.map((name, idx) => ({
                     id: `p_${idx}_${Date.now()}`,
@@ -1249,11 +1346,13 @@
                     name,
                     assignedTo: assignments[idx],
                     hasPicked: false,
+                    claimedByUid: null,
                     pin: null,
                     pickedAt: null
                 }));
 
                 await setDoc(eventDocRef, {
+                    sessionId,
                     title,
                     budget,
                     exchangeDate,
@@ -1262,6 +1361,7 @@
                     participants: participantsPayload
                 });
 
+                removeLocalDeviceLock();
                 showToast('BOOSTER PACKS SEALED. ROSTER LIVE.', 'success');
             } catch (err) {
                 console.error('Create event error:', err);
@@ -1302,19 +1402,45 @@
                 <div class="h-2.5 flex-1 border border-sumi ${p.hasPicked ? 'bg-jade' : 'bg-xuan'}"></div>
             `).join('');
 
+            // Check strict one-pick-per-device lock
+            const claimedParticipant = getDeviceClaimedParticipant(data);
+            const lockBanner = document.getElementById('device-lock-banner');
+            if (claimedParticipant) {
+                document.getElementById('device-lock-owner').textContent = claimedParticipant.name;
+                lockBanner.classList.remove('hidden');
+            } else {
+                lockBanner.classList.add('hidden');
+            }
+
             // Render archival roster rows with Traditional Chinese stamp badges
             const listEl = document.getElementById('participants-list');
             listEl.innerHTML = participants.map((p, idx) => {
                 const slot = `${padTwo(idx + 1)}/${padTwo(total)}`;
-                const statusBadge = p.hasPicked
-                    ? `<span class="inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 bg-jade text-xuan border border-sumi">[開 OPENED]</span>`
-                    : `<span class="inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 bg-cinnabar text-xuan border border-sumi">[封 SEALED]</span>`;
+                const isOwnClaim = claimedParticipant && claimedParticipant.id === p.id;
+                const isLockedOut = Boolean(claimedParticipant && !isOwnClaim);
+
+                let statusBadge = '';
+                if (isOwnClaim) {
+                    statusBadge = `
+                        <span class="inline-block font-mono text-[11px] uppercase tracking-wider px-2 py-1 bg-kraft text-sumi border border-sumi mr-1">[YOURS / 本人]</span>
+                        <span class="inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 bg-jade text-xuan border border-sumi">[開 OPENED]</span>
+                    `;
+                } else if (isLockedOut) {
+                    statusBadge = `<span class="inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 bg-xuan text-tea border border-rule">[LOCKED / 無法代抽]</span>`;
+                } else if (p.hasPicked) {
+                    statusBadge = `<span class="inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 bg-jade text-xuan border border-sumi">[開 OPENED]</span>`;
+                } else {
+                    statusBadge = `<span class="inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 bg-cinnabar text-xuan border border-sumi">[封 SEALED]</span>`;
+                }
+
+                const rowClass = isLockedOut ? 'roster-row-locked' : 'roster-row';
+                const clickAttr = isLockedOut ? '' : `onclick="openParticipantFlow('${p.id}')"`;
 
                 return `
-                    <div onclick="openParticipantFlow('${p.id}')" class="roster-row grid grid-cols-12 items-center px-4 py-4">
+                    <div ${clickAttr} class="${rowClass} grid grid-cols-12 items-center px-4 py-4">
                         <div class="col-span-2 sm:col-span-2 font-mono text-xs text-tea">${slot}</div>
-                        <div class="col-span-6 sm:col-span-7 font-serif text-2xl sm:text-3xl text-sumi leading-none truncate pr-2">${escapeHtml(p.name)}</div>
-                        <div class="col-span-4 sm:col-span-3 text-right">${statusBadge}</div>
+                        <div class="col-span-5 sm:col-span-6 font-serif text-2xl sm:text-3xl text-sumi leading-none truncate pr-2">${escapeHtml(p.name)}</div>
+                        <div class="col-span-5 sm:col-span-4 text-right">${statusBadge}</div>
                     </div>
                 `;
             }).join('');
@@ -1329,6 +1455,12 @@
             if (!currentEventData) return;
             const participant = currentEventData.participants.find(p => p.id === participantId);
             if (!participant) return;
+
+            const claimed = getDeviceClaimedParticipant(currentEventData);
+            if (claimed && claimed.id !== participantId) {
+                showToast(`DEVICE LOCKED TO ${claimed.name.toUpperCase()}. CANNOT DRAW FOR ANOTHER PERSON.`, 'error');
+                return;
+            }
 
             activeParticipantId = participantId;
 
@@ -1576,11 +1708,20 @@
             let assignedName = null;
             let giverName = null;
             let slotNumber = 1;
+            let currentSessionId = getEventSessionId(currentEventData);
             try {
                 await runTransaction(db, async (transaction) => {
                     const snap = await transaction.get(eventDocRef);
                     if (!snap.exists()) throw new Error('EVENT_MISSING');
                     const data = snap.data();
+                    currentSessionId = getEventSessionId(data);
+
+                    // Enforce strict one-pick-per-device at the database level
+                    const existingUidClaim = data.participants.find(
+                        p => p.hasPicked && p.claimedByUid && p.claimedByUid === currentUser.uid && p.id !== activeParticipantId
+                    );
+                    if (existingUidClaim) throw new Error('DEVICE_ALREADY_CLAIMED');
+
                     const idx = data.participants.findIndex(p => p.id === activeParticipantId);
                     if (idx === -1) throw new Error('NOT_FOUND');
                     if (data.participants[idx].hasPicked) throw new Error('ALREADY_PICKED');
@@ -1592,14 +1733,20 @@
                     updated[idx] = {
                         ...updated[idx],
                         hasPicked: true,
+                        claimedByUid: currentUser.uid,
                         pin: pendingPinForRip,
                         pickedAt: Date.now()
                     };
                     transaction.update(eventDocRef, { participants: updated });
                 });
+
+                writeLocalDeviceLock(currentSessionId, activeParticipantId, giverName);
             } catch (err) {
                 console.error('Rip transaction error:', err);
-                showToast(err.message === 'ALREADY_PICKED' ? 'THIS PACK WAS ALREADY OPENED.' : 'FAILED TO RECORD DRAW. TRY AGAIN.', 'error');
+                const msg = err.message === 'DEVICE_ALREADY_CLAIMED'
+                    ? 'THIS DEVICE ALREADY CLAIMED A PACK.'
+                    : (err.message === 'ALREADY_PICKED' ? 'THIS PACK WAS ALREADY OPENED.' : 'FAILED TO RECORD DRAW. TRY AGAIN.');
+                showToast(msg, 'error');
                 closeArena();
                 return;
             }
@@ -1762,6 +1909,25 @@
             document.getElementById('btn-show-reset-confirm').classList.toggle('hidden', show);
         };
 
+        window.clearThisDeviceLock = async function() {
+            if (!currentUser || !currentEventData) return;
+            removeLocalDeviceLock();
+            try {
+                await runTransaction(db, async (transaction) => {
+                    const snap = await transaction.get(eventDocRef);
+                    if (!snap.exists()) return;
+                    const data = snap.data();
+                    const updated = data.participants.map(p =>
+                        p.claimedByUid === currentUser.uid ? { ...p, claimedByUid: null } : p
+                    );
+                    transaction.update(eventDocRef, { participants: updated });
+                });
+                showToast('DEVICE LOCK CLEARED FOR THIS BROWSER.', 'success');
+            } catch {
+                showToast('FAILED TO CLEAR DEVICE LOCK.', 'error');
+            }
+        };
+
         window.executeResetEvent = async function() {
             if (!currentUser || !currentEventData) return;
             setupParticipants = currentEventData.participants.map(p => p.name);
@@ -1773,6 +1939,7 @@
 
             try {
                 await deleteDoc(eventDocRef);
+                removeLocalDeviceLock();
                 isAdminUnlocked = false;
                 closeModal('modal-admin');
                 showToast('EVENT RESET. READY TO RESHUFFLE.', 'info');
