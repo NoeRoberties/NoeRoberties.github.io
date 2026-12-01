@@ -2,494 +2,1850 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PRU Calculator</title>
-    
-    <!-- PWA Configuration -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#3498db">
-    <meta name="description" content="Average Cost Basis (ACPS) calculator for your stock positions">
-    
-    <!-- Apple Touch Icon -->
-    <link rel="apple-touch-icon" href="PRU_logo_192.png">
-    
-    <!-- iOS meta tags -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="PRU Calculator">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SECRET SANTA | 秘密聖誕老人 / FORMOSA EDITION</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Instrument Serif, Noto Serif TC, IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Instrument Serif"', '"Noto Serif TC"', 'Georgia', 'serif'],
+                        tc: ['"Noto Serif TC"', 'serif'],
+                        mono: ['"IBM Plex Mono"', 'monospace'],
+                    },
+                    colors: {
+                        xuan: '#F3EDE0',
+                        bamboo: '#EAE1CE',
+                        kraft: '#E1D6BE',
+                        sumi: '#1C1B18',
+                        tea: '#5C5549',
+                        rule: '#B8AC96',
+                        cinnabar: '#A82E25',
+                        cinnabarDeep: '#9A2820',
+                        cinnabarBack: '#8E241C',
+                        jade: '#1F4435',
+                        cypress: '#1A362B',
+                        brass: '#A88438',
+                        champagne: '#DFC88E',
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background-color: #f0f0f0;
-            margin: 0;
-            padding: 20px;
-        }
-        .container {
-            max-width: 400px;
-            margin: 0 auto;
-            background-color: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        input, select {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 2px solid #3498db;
-            border-radius: 10px;
+        /* =========================================================
+           TAIWANESE VINTAGE LETTERPRESS & WOODBLOCK BASE SYSTEM
+           Strict 0px UI corners, zero shadows, zero gradients,
+           zero hover motion on standard UI elements.
+           ========================================================= */
+        * {
             box-sizing: border-box;
-            background-color: #fff;
         }
-        .app-header {
+
+        html, body {
+            background-color: #F3EDE0;
+            color: #1C1B18;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .vertical-tc {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+        }
+
+        /* Traditional Chinese Square Seal Stamp (印章) */
+        .seal-stamp {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1.5px solid #A82E25;
+            color: #A82E25;
+            font-family: "Noto Serif TC", serif;
+            font-weight: 700;
+            line-height: 1;
+            border-radius: 0px;
+        }
+
+        .seal-stamp-filled {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #A82E25;
+            border: 1px solid #DFC88E;
+            color: #F3EDE0;
+            font-family: "Noto Serif TC", serif;
+            font-weight: 700;
+            line-height: 1;
+            border-radius: 0px;
+        }
+
+        /* Instant static swap on UI buttons and rows (no transitions) */
+        .ui-btn {
+            border-radius: 0px;
+            transition: none;
+            cursor: pointer;
+        }
+        .ui-btn-primary {
+            background-color: #A82E25;
+            color: #F3EDE0;
+            border: 1px solid #1C1B18;
+        }
+        .ui-btn-primary:hover {
+            background-color: #1C1B18;
+            border-color: #1C1B18;
+            color: #F3EDE0;
+        }
+        .ui-btn-primary:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .ui-btn-secondary {
+            background-color: #EAE1CE;
+            color: #1C1B18;
+            border: 1px solid #1C1B18;
+        }
+        .ui-btn-secondary:hover {
+            background-color: #1C1B18;
+            color: #F3EDE0;
+            border-color: #1C1B18;
+        }
+
+        .ui-btn-danger {
+            background-color: #F3EDE0;
+            color: #A82E25;
+            border: 1px solid #A82E25;
+        }
+        .ui-btn-danger:hover {
+            background-color: #A82E25;
+            color: #F3EDE0;
+        }
+
+        .roster-row {
+            background-color: #F3EDE0;
+            border-bottom: 1px solid #B8AC96;
+            transition: none;
+            cursor: pointer;
+        }
+        .roster-row:hover {
+            background-color: #EAE1CE;
+        }
+
+        .ui-input {
+            background-color: #F3EDE0;
+            color: #1C1B18;
+            border: 1px solid #1C1B18;
+            border-radius: 0px;
+            outline: none;
+        }
+        .ui-input:focus {
+            background-color: #EAE1CE;
+            border-color: #A82E25;
+        }
+
+        /* =========================================================
+           3D BOOSTER PACK STAGE (TAIWANESE HONGBAO / FOIL PACK)
+           ========================================================= */
+        .arena-stage {
+            perspective: 1400px;
+            touch-action: none;
+        }
+
+        .booster-3d {
+            width: 268px;
+            height: 438px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.12s ease-out;
+            will-change: transform;
+        }
+        @media (min-width: 640px) {
+            .booster-3d {
+                width: 292px;
+                height: 472px;
+            }
+        }
+
+        .booster-3d.pack-exit {
+            transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+            transform: translateY(220px) rotateX(16deg) scale(0.92) !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* True 3D depth planes for the booster pack */
+        .pack-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+        }
+        .pack-front {
+            transform: translateZ(10px);
+            transform-style: preserve-3d;
+        }
+        .pack-back {
+            transform: rotateY(180deg) translateZ(10px);
+            background-color: #9A2820;
+            border: 1px solid #A88438;
+        }
+        .pack-side-left {
+            position: absolute;
+            top: 48px;
+            bottom: 0;
+            left: 0;
+            width: 20px;
+            background-color: #7A1E18;
+            border-left: 1px solid #A88438;
+            border-right: 1px solid #A88438;
+            transform: rotateY(-90deg) translateZ(10px);
+        }
+        .pack-side-right {
+            position: absolute;
+            top: 48px;
+            bottom: 0;
+            right: 0;
+            width: 20px;
+            background-color: #7A1E18;
+            border-left: 1px solid #A88438;
+            border-right: 1px solid #A88438;
+            transform: rotateY(90deg) translateZ(10px);
+        }
+
+        /* 1px vertical foil crimp ridges */
+        .crimp-band {
+            background-color: #A88438;
+            background-image: repeating-linear-gradient(
+                90deg,
+                #856628 0px,
+                #856628 1px,
+                #DFC88E 1px,
+                #DFC88E 2px,
+                #A88438 2px,
+                #A88438 5px
+            );
+            border-bottom: 1px solid #1C1B18;
+        }
+
+        /* Top Tear Strip */
+        .pack-top-strip {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 48px;
+            z-index: 30;
+            background-color: #9A2820;
+            border: 1px solid #A88438;
+            border-bottom: 1px dashed #DFC88E;
+            transform-origin: left center;
+            transition: transform 0.06s linear;
+            overflow: hidden;
+        }
+        .pack-top-strip.strip-detached {
+            transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+            transform: translate3d(150px, -130px, 60px) rotateZ(26deg) rotateX(35deg) !important;
+            opacity: 0;
+        }
+
+        /* Main Sleeve Body */
+        .pack-body {
+            position: absolute;
+            top: 48px;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #9A2820;
+            border: 1px solid #A88438;
+            border-top: none;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Subtle single-hue warm antique-gold specular sheen on tilt */
+        .pack-sheen {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 15;
+            background: linear-gradient(
+                118deg,
+                rgba(223, 200, 142, 0) 28%,
+                rgba(223, 200, 142, 0.24) 48%,
+                rgba(168, 132, 56, 0.09) 56%,
+                rgba(223, 200, 142, 0) 72%
+            );
+            background-size: 240% 240%;
+            background-position: var(--px, 50%) var(--py, 50%);
+        }
+
+        /* Interactive Swipe-to-Rip Seam */
+        .tear-seam-zone {
+            position: absolute;
+            top: 24px;
+            left: -20px;
+            right: -20px;
+            height: 48px;
+            z-index: 50;
+            cursor: ew-resize;
+            touch-action: none;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            margin-bottom: 8px;
         }
-        .app-header h2 {
-            margin: 0;
-        }
-        #languageSelect {
-            width: auto;
-            margin: 0;
-            padding: 6px 10px;
-            font-size: 0.85em;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-        button {
+
+        .tear-track {
+            position: relative;
             width: 100%;
-            padding: 10px;
-            background-color: #3498db;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 10px;
+            height: 2px;
+            background-color: rgba(223, 200, 142, 0.35);
         }
-        button:hover {
-            background-color: #2980b9;
+
+        .tear-fill {
+            position: absolute;
+            top: -1px;
+            left: 0;
+            height: 4px;
+            width: 0%;
+            background-color: #DFC88E;
         }
-        #result {
-            margin-top: 20px;
-            padding: 10px;
-            background-color: #ecf0f1;
-            border-radius: 10px;
-            text-align: center;
-            font-weight: bold;
-            color: #27ae60;
-        }
-        .result-line {
-            padding: 6px 0;
-            border-bottom: 1px solid #dce1e7;
-            font-size: 0.95em;
-        }
-        .result-line:last-child {
-            border-bottom: none;
-        }
-        .result-highlight {
-            font-size: 1.1em;
-            color: #2980b9;
-            padding-top: 8px;
-        }
-        .result-highlight .label {
-            font-weight: 400;
-            font-size: 0.9em;
-            color: #5a6a7a;
-        }
-        .result-highlight .value {
-            font-weight: 800;
-            font-size: 1.15em;
-            color: #2980b9;
-        }
-        label {
-            display: block;
-            font-size: 0.82em;
+
+        /* Static brass pull-tab on the left */
+        .pull-tab {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #DFC88E;
+            color: #1C1B18;
+            border: 1px solid #1C1B18;
+            padding: 2px 7px;
+            font-family: "IBM Plex Mono", "Noto Serif TC", monospace;
+            font-size: 10px;
             font-weight: 600;
-            color: #5a6a7a;
-            margin: 12px 0 3px 4px;
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            pointer-events: none;
+            white-space: nowrap;
         }
-        .input-hint {
-            font-size: 0.85em;
-            color: #7f8c8d;
-            text-align: right;
-            margin: -6px 0 6px 0;
-            min-height: 18px;
-            transition: color 0.2s;
+
+        /* Flat rectangular cinnabar-red and antique-gold paper confetti slips */
+        .confetti-shard {
+            position: fixed;
+            pointer-events: none;
+            z-index: 90;
+            animation: shardBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
-        .input-hint.active {
-            color: #27ae60;
-            font-weight: bold;
+        @keyframes shardBurst {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate3d(var(--tx), var(--ty), 0) rotate(var(--rot));
+                opacity: 0;
+            }
         }
-        .section-divider {
-            border: none;
-            border-top: 2px dashed #d0d9e2;
-            margin: 20px 0 8px 0;
+
+        /* =========================================================
+           3D COLLECTIBLE CARD INSPECTOR (2PX DIE-CUT CORNERS)
+           ========================================================= */
+        .card-scene {
+            perspective: 1400px;
+            touch-action: none;
         }
-        .section-title {
-            font-size: 0.9em;
-            font-weight: 900;
-            color: #3498db;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin: 0 0 4px 2px;
+
+        .card-pivot {
+            width: 280px;
+            height: 404px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.12s ease-out;
+            will-change: transform;
+            cursor: grab;
         }
-        #resultSell {
-            margin-top: 14px;
+        .card-pivot:active {
+            cursor: grabbing;
+        }
+        @media (min-width: 640px) {
+            .card-pivot {
+                width: 308px;
+                height: 444px;
+            }
+        }
+
+        .card-pivot.card-emerge {
+            animation: cardRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes cardRise {
+            0% {
+                transform: translateY(150px) rotateY(180deg) scale(0.84);
+                opacity: 0;
+            }
+            35% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(0) rotateY(0deg) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .card-flipper {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .card-flipper.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-surface {
+            position: absolute;
+            inset: 0;
+            border-radius: 2px;
+            backface-visibility: hidden;
+            overflow: hidden;
+        }
+
+        /* Front of Collectible Card: Heavy Matte Formosan Cypress Green */
+        .card-front {
+            background-color: #1A362B;
+            border: 1px solid #A88438;
             padding: 10px;
-            background-color: #ecf0f1;
-            border-radius: 10px;
-            text-align: center;
-            font-weight: bold;
+            color: #F3EDE0;
         }
-        .gain, .loss, .neutral {
-            color: #222;
+
+        /* Back of Collectible Card: Deep Cinnabar Red + Tiechuanghua Grille */
+        .card-back {
+            transform: rotateY(180deg);
+            background-color: #8E241C;
+            border: 1px solid #A88438;
+            padding: 10px;
+            color: #DFC88E;
         }
-        .sell-value {
-            font-weight: 900;
-            font-size: 1.1em;
-        }
-        .sell-pct {
-            font-weight: 600;
-        }
-        .gain .sell-value, .gain .sell-pct {
-            color: #27ae60;
-        }
-        .loss .sell-value, .loss .sell-pct {
-            color: #e74c3c;
-        }
-        .neutral .sell-value, .neutral .sell-pct {
-            color: #7f8c8d;
+
+        /* Single-hue warm brass specular reflection on card tilt */
+        .card-sheen {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 20;
+            background: linear-gradient(
+                122deg,
+                rgba(223, 200, 142, 0) 30%,
+                rgba(223, 200, 142, 0.24) 49%,
+                rgba(168, 132, 56, 0.08) 57%,
+                rgba(223, 200, 142, 0) 72%
+            );
+            background-size: 250% 250%;
+            background-position: var(--cx, 50%) var(--cy, 50%);
         }
     </style>
 </head>
-<body>
-    <div class="container">
-        <div class="app-header">
-            <h2 id="appTitle">ACPS Calculator</h2>
-            <select id="languageSelect">
-                <option value="en">English</option>
-                <option value="fr">Français</option>
-            </select>
-        </div>
+<body class="font-tc antialiased selection:bg-cinnabar selection:text-xuan">
 
-        <label id="labelCurrentPRU" for="currentPRU">Current ACPS (€)</label>
-        <input type="number" id="currentPRU" placeholder="e.g. 24.50">
-        <label id="labelCurrentShares" for="currentShares">Current number of shares</label>
-        <input type="number" id="currentShares" placeholder="e.g. 100">
-        <div class="input-hint" id="hintCurrentValue"></div>
-        <label id="labelNewSharePrice" for="newSharePrice">New share price (€)</label>
-        <input type="number" id="newSharePrice" placeholder="e.g. 22.00">
-        <label id="labelAddShares" for="addShares">Number of shares to add</label>
-        <input type="number" id="addShares" placeholder="e.g. 50">
-        <div class="input-hint" id="hintNewValue"></div>
-        <label id="labelTransactionFees" for="transactionFees">Transaction fees (%)</label>
-        <input type="number" id="transactionFees" placeholder="e.g. 0.5" value="0.5" step="0.1">
-        <button id="calculateBtn" onclick="calculate()">Calculate</button>
-        <div id="result" style="display:none;"></div>
+    <!-- Toast Notification Stack (Top Right, Sharp 0px) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-        <hr class="section-divider">
-        <div id="sellSectionTitle" class="section-title">Sell simulation — before / after purchase</div>
-        <label id="labelSellPrice" for="sellPrice">Sell price (€)</label>
-        <input type="number" id="sellPrice" placeholder="e.g. 30.00">
-        <label id="labelSellShares" for="sellShares">Number of shares to sell</label>
-        <input type="number" id="sellShares" placeholder="e.g. 50">
-        <button id="simulateSellBtn" onclick="simulateSell()">Simulate sale</button>
-        <div id="resultSell" style="display:none;"></div>
+    <!-- Main Archival Page Shell -->
+    <div class="min-h-screen flex flex-col max-w-5xl mx-auto border-x-2 border-sumi bg-xuan">
+
+        <!-- Top Archival Header Bar (2px solid sumi border) -->
+        <header class="w-full border-b-2 border-sumi bg-bamboo px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+                <div class="seal-stamp w-9 h-9 text-sm shrink-0">吉</div>
+                <div>
+                    <div class="flex flex-wrap items-baseline gap-2.5">
+                        <span class="font-serif text-3xl sm:text-4xl tracking-tight text-sumi leading-none">Secret Santa</span>
+                        <span class="font-tc text-xs sm:text-sm font-semibold text-cinnabar tracking-widest">秘密聖誕老人 / 台北特製版</span>
+                    </div>
+                    <p id="header-progress-inline" class="font-mono text-[11px] uppercase tracking-widest text-tea mt-1">FORMOSA ARCHIVE | 2026</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btn-sound-toggle" onclick="toggleSound()" class="ui-btn ui-btn-secondary font-mono text-xs px-3 py-1.5 uppercase tracking-wider">
+                    [SOUND: ON]
+                </button>
+                <button id="btn-open-admin" onclick="openAdminModal()" class="hidden ui-btn ui-btn-secondary font-mono text-xs px-3 py-1.5 uppercase tracking-wider">
+                    [HOST ADMIN]
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Region -->
+        <main class="flex-1 w-full p-4 sm:p-6 md:p-8 flex flex-col justify-center">
+
+            <!-- VIEW 1: Loading State -->
+            <section id="view-loading" class="py-24 text-center">
+                <p class="font-mono text-sm uppercase tracking-widest text-sumi">LOADING ROSTER...</p>
+                <p class="font-tc text-xs text-tea mt-2 tracking-widest">正在連線至共享名冊</p>
+            </section>
+
+            <!-- VIEW 2: Error State -->
+            <section id="view-error" class="hidden max-w-md mx-auto w-full bg-bamboo border-2 border-cinnabar p-6 sm:p-8">
+                <p class="font-mono text-xs uppercase tracking-widest text-cinnabar mb-2">CONNECTION ERROR</p>
+                <h2 class="font-serif text-3xl text-sumi mb-3">Archive Unavailable</h2>
+                <p id="error-message" class="text-sm text-tea mb-6">Unable to connect to the shared backend. Reload the page to try again.</p>
+                <button onclick="window.location.reload()" class="w-full ui-btn ui-btn-primary font-mono text-xs uppercase tracking-widest py-3 px-4">
+                    [RELOAD PAGE]
+                </button>
+            </section>
+
+            <!-- VIEW 3: First-Time Host Setup Wizard -->
+            <section id="view-setup" class="hidden max-w-2xl mx-auto w-full bg-bamboo border-2 border-sumi relative">
+                <div class="border-b-2 border-sumi bg-kraft px-6 py-5 flex items-start justify-between gap-4">
+                    <div>
+                        <p class="font-mono text-[11px] uppercase tracking-widest text-cinnabar mb-1">HOST CONFIGURATION | 活動建檔</p>
+                        <h1 class="font-serif text-3xl sm:text-4xl text-sumi leading-tight">Initialize Secret Santa Edition</h1>
+                        <p class="text-sm text-tea mt-1">Register participants once. Pairings are mathematically deranged so no one draws themselves or duplicates a recipient.</p>
+                    </div>
+                    <div class="seal-stamp w-10 h-10 text-base shrink-0 hidden sm:flex">封</div>
+                </div>
+
+                <form id="setup-form" onsubmit="handleCreateEvent(event)" class="p-6 space-y-6">
+                    <div>
+                        <label for="setup-title" class="block font-mono text-xs uppercase tracking-wider text-sumi mb-2">Event Title *</label>
+                        <input type="text" id="setup-title" required value="Taipei Winter Exchange 2026" placeholder="Taipei Winter Exchange 2026"
+                            class="ui-input w-full px-3.5 py-2.5 text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="setup-budget" class="block font-mono text-xs uppercase tracking-wider text-sumi mb-2">Gift Budget (Optional)</label>
+                            <input type="text" id="setup-budget" placeholder="e.g. NT$500 / $20"
+                                class="ui-input w-full px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label for="setup-date" class="block font-mono text-xs uppercase tracking-wider text-sumi mb-2">Exchange Date (Optional)</label>
+                            <input type="date" id="setup-date"
+                                class="ui-input w-full px-3.5 py-2.5 text-sm font-mono">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="setup-name-input" class="block font-mono text-xs uppercase tracking-wider text-sumi">Participant Roster * (Min. 3)</label>
+                            <span id="setup-count-badge" class="font-mono text-xs text-jade font-semibold">00 REGISTERED</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="setup-name-input" placeholder="Enter name or comma-separated list..."
+                                class="ui-input flex-1 px-3.5 py-2.5 text-sm">
+                            <button type="button" onclick="addParticipantFromInput()" class="ui-btn ui-btn-secondary font-mono text-xs uppercase tracking-wider px-4 py-2.5 shrink-0">
+                                [ADD]
+                            </button>
+                        </div>
+                        <p class="font-mono text-[11px] text-tea mt-1.5">Press Enter to add a single name, or paste a comma-separated list.</p>
+
+                        <div id="setup-participants-list" class="mt-3 flex flex-wrap gap-2 min-h-[48px] p-3 bg-xuan border border-sumi">
+                            <span class="font-mono text-xs text-tea self-center">NO PARTICIPANTS REGISTERED.</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="setup-host-pin" class="block font-mono text-xs uppercase tracking-wider text-sumi mb-2">Host Admin PIN * (4 Digits)</label>
+                        <input type="password" id="setup-host-pin" inputmode="numeric" required minlength="4" maxlength="4" pattern="[0-9]{4}" placeholder="0000"
+                            class="ui-input w-full px-3.5 py-2.5 text-sm font-mono tracking-widest">
+                    </div>
+
+                    <button type="submit" id="btn-create-event" class="w-full ui-btn ui-btn-primary font-mono text-xs uppercase tracking-widest py-3.5 px-6">
+                        [SEAL HONGBAO PACKS AND LAUNCH ROSTER]
+                    </button>
+                </form>
+            </section>
+
+            <!-- VIEW 4: Live Shared Roster Lobby -->
+            <section id="view-main" class="hidden w-full space-y-6">
+                <!-- Event Header Block with Flat Taiwanese Iron-Window-Grille Corner Ornaments -->
+                <div class="border-2 border-sumi bg-bamboo relative">
+                    <!-- Top-Left & Top-Right Tiechuanghua 1px SVG Corners -->
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="absolute top-2 left-2 pointer-events-none">
+                        <path d="M1 23V1H23M1 9H9V1M5 17V5H17" stroke="#A88438" stroke-width="1"/>
+                    </svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="absolute top-2 right-2 pointer-events-none">
+                        <path d="M23 23V1H1M23 9H15V1M19 17V5H7" stroke="#A88438" stroke-width="1"/>
+                    </svg>
+
+                    <div class="p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-sumi">
+                        <div class="pl-2 sm:pl-4">
+                            <p class="font-mono text-[11px] uppercase tracking-widest text-cinnabar mb-1">LIVE SHARED ROSTER | 開運交換禮名冊</p>
+                            <h1 id="display-title" class="font-serif text-4xl sm:text-5xl text-sumi leading-none">Secret Santa</h1>
+                            <div id="display-meta" class="flex flex-wrap items-center gap-4 mt-3 font-mono text-xs text-tea">
+                                <!-- Budget and Date injected here -->
+                            </div>
+                        </div>
+
+                        <div class="md:text-right pr-2 sm:pr-4">
+                            <p class="font-mono text-xs uppercase tracking-widest text-tea">EDITION PROGRESS</p>
+                            <p id="progress-text" class="font-mono text-lg font-semibold text-sumi mt-0.5">0 / 0 PACKS OPENED</p>
+                        </div>
+                    </div>
+
+                    <!-- Flat Segmented Progress Bar -->
+                    <div id="segmented-progress" class="p-3 bg-kraft flex gap-1">
+                        <!-- Segments injected here -->
+                    </div>
+                </div>
+
+                <!-- Roster Instructions -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-sumi pb-2">
+                    <h2 class="font-mono text-xs uppercase tracking-widest text-sumi">SELECT YOUR NAME FROM THE ROSTER | 點選姓名抽籤</h2>
+                    <p class="font-mono text-[11px] text-tea">[封 SEALED]: OPEN PACK ONCE | [開 OPENED]: INSPECT CARD WITH PIN</p>
+                </div>
+
+                <!-- Archival Roster Table -->
+                <div class="border-2 border-sumi border-b-0 bg-xuan">
+                    <div class="grid grid-cols-12 px-4 py-2.5 bg-kraft border-b border-sumi font-mono text-[11px] uppercase tracking-wider text-sumi">
+                        <div class="col-span-2 sm:col-span-2">NO.</div>
+                        <div class="col-span-6 sm:col-span-7">PARTICIPANT / 參與者</div>
+                        <div class="col-span-4 sm:col-span-3 text-right">STAMP / 狀態</div>
+                    </div>
+                    <div id="participants-list">
+                        <!-- Roster rows injected here -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="w-full border-t-2 border-sumi bg-bamboo px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-tea">
+            <span>FORMOSA ARCHIVAL EDITION | DERANGEMENT VERIFIED</span>
+            <span>秘密聖誕老人 / ONE PACK PER PARTICIPANT</span>
+        </footer>
     </div>
 
-    <script>
-        document.getElementById('transactionFees').value = "0.5";
+    <!-- ========================================================= -->
+    <!-- MODAL 1: Create 4-Digit PIN Before Opening Booster Pack   -->
+    <!-- ========================================================= -->
+    <div id="modal-create-pin" class="hidden fixed inset-0 z-40 bg-sumi/75 flex items-center justify-center p-4">
+        <div class="bg-xuan border-2 border-sumi max-w-md w-full">
+            <div class="px-5 py-3.5 bg-kraft border-b border-sumi flex items-center justify-between">
+                <span class="font-mono text-xs uppercase tracking-widest text-sumi">SEAL PERSONAL PIN | 設定密碼</span>
+                <button onclick="closeModal('modal-create-pin')" class="ui-btn ui-btn-secondary font-mono text-xs px-2.5 py-1">[CLOSE]</button>
+            </div>
+            <div class="p-6">
+                <p class="font-mono text-xs uppercase tracking-wider text-cinnabar mb-1">UNOPENED HONGBAO PACK | 未拆封包</p>
+                <h3 class="font-serif text-3xl text-sumi mb-2"><span id="pick-name-confirm"></span></h3>
+                <p class="text-sm text-tea mb-5">Set a 4-digit PIN before opening your pack. Once torn open, your assignment is locked permanently. You will use this PIN if you need to inspect your card again.</p>
 
-        const i18n = {
-            en: {
-                appTitle: 'ACPS Calculator',
-                language: 'Language',
-                labelCurrentPRU: 'Current ACPS (€)',
-                labelCurrentShares: 'Current number of shares',
-                labelNewSharePrice: 'New share price (€)',
-                labelAddShares: 'Number of shares to add',
-                labelTransactionFees: 'Transaction fees (%)',
-                calculate: 'Calculate',
-                sellTitle: 'Sell simulation — before / after purchase',
-                labelSellPrice: 'Sell price (€)',
-                labelSellShares: 'Number of shares to sell',
-                simulateSell: 'Simulate sale',
-                phPriceA: 'e.g. 24.50',
-                phSharesA: 'e.g. 100',
-                phPriceB: 'e.g. 22.00',
-                phSharesB: 'e.g. 50',
-                phFees: 'e.g. 0.5',
-                phSellPrice: 'e.g. 30.00',
-                phSellShares: 'e.g. 50',
-                hintCurrent: 'Current value: {value}',
-                hintPurchase: 'Total purchase cost: {value}',
-                resultNew: 'New ACB:',
-                resultTotal: 'Total value ({shares} shares):',
-                sellError: 'Please enter a sell price and number of shares.',
-                proceeds: 'Sale proceeds ({shares} shares):',
-                capBefore: '(capped at {shares} shares held before purchase)',
-                capAfter: '(capped at {shares} shares held after purchase)',
-                pnlBefore: 'P&L before purchase — ACPS {pru} € × {shares} shares:{cap}',
-                pnlAfter: 'P&L after purchase — ACPS {pru} € × {shares} shares:{cap}',
-                needNew: 'Calculate the new ACB first to see the after-purchase comparison.'
-            },
-            fr: {
-                appTitle: 'Calculateur de PRU',
-                language: 'Langue',
-                labelCurrentPRU: 'PRU actuel (€)',
-                labelCurrentShares: 'Nombre d\'actions actuelles',
-                labelNewSharePrice: 'Prix de la nouvelle action (€)',
-                labelAddShares: 'Nombre d\'actions à ajouter',
-                labelTransactionFees: 'Frais de transaction (%)',
-                calculate: 'Calculer',
-                sellTitle: 'Simulation de vente — avant / après achat',
-                labelSellPrice: 'Prix de vente (€)',
-                labelSellShares: 'Nombre d\'actions à vendre',
-                simulateSell: 'Simuler la vente',
-                phPriceA: 'ex : 24.50',
-                phSharesA: 'ex : 100',
-                phPriceB: 'ex : 22.00',
-                phSharesB: 'ex : 50',
-                phFees: 'ex : 0.5',
-                phSellPrice: 'ex : 30.00',
-                phSellShares: 'ex : 50',
-                hintCurrent: 'Valeur actuelle : {value}',
-                hintPurchase: 'Coût total achat : {value}',
-                resultNew: 'Nouveau PRU :',
-                resultTotal: 'Valeur totale ({shares} actions) :',
-                sellError: 'Veuillez saisir un prix de vente et un nombre d\'actions.',
-                proceeds: 'Produit de la vente ({shares} actions) :',
-                capBefore: '(limité à {shares} actions détenues avant achat)',
-                capAfter: '(limité à {shares} actions détenues après achat)',
-                pnlBefore: 'P&L avant achat — PRU {pru} € × {shares} actions:{cap}',
-                pnlAfter: 'P&L après achat — PRU {pru} € × {shares} actions:{cap}',
-                needNew: 'Calculez d\'abord le nouveau PRU pour voir la comparaison après achat.'
-            }
+                <label for="pick-pin-input" class="block font-mono text-xs uppercase tracking-wider text-sumi mb-2">4-Digit PIN</label>
+                <input type="password" id="pick-pin-input" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000"
+                    class="ui-input w-full text-center font-mono text-2xl tracking-[0.5em] py-3 mb-5">
+
+                <button onclick="enterPackArena()" class="w-full ui-btn ui-btn-primary font-mono text-xs uppercase tracking-widest py-3.5">
+                    [PROCEED TO BOOSTER PACK]
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: Verify 4-Digit PIN to Inspect Opened Card        -->
+    <!-- ========================================================= -->
+    <div id="modal-verify-pin" class="hidden fixed inset-0 z-40 bg-sumi/75 flex items-center justify-center p-4">
+        <div class="bg-xuan border-2 border-sumi max-w-md w-full">
+            <div class="px-5 py-3.5 bg-kraft border-b border-sumi flex items-center justify-between">
+                <span class="font-mono text-xs uppercase tracking-widest text-sumi">CARD VAULT ACCESS | 檢視卡片</span>
+                <button onclick="closeModal('modal-verify-pin')" class="ui-btn ui-btn-secondary font-mono text-xs px-2.5 py-1">[CLOSE]</button>
+            </div>
+            <div class="p-6">
+                <p class="font-mono text-xs uppercase tracking-wider text-jade mb-1">PACK ALREADY OPENED | 已拆封</p>
+                <h3 class="font-serif text-3xl text-sumi mb-2"><span id="already-name"></span></h3>
+                <p class="text-sm text-tea mb-4">You cannot draw again. Enter your 4-digit PIN to inspect your Formosan collectible assignment card.</p>
+
+                <div id="pin-reset-notice" class="hidden mb-4 p-3 bg-bamboo border border-cinnabar font-mono text-xs text-sumi">
+                    HOST RESET YOUR PIN. ENTER A NEW 4-DIGIT PIN BELOW TO SAVE IT AND VIEW YOUR CARD.
+                </div>
+
+                <label for="verify-pin-input" class="block font-mono text-xs uppercase tracking-wider text-sumi mb-2">4-Digit PIN</label>
+                <input type="password" id="verify-pin-input" inputmode="numeric" maxlength="4" placeholder="0000"
+                    class="ui-input w-full text-center font-mono text-2xl tracking-[0.5em] py-3 mb-5">
+
+                <button onclick="verifyPinAndInspectCard()" class="w-full ui-btn ui-btn-primary font-mono text-xs uppercase tracking-widest py-3.5">
+                    [INSPECT CARD]
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FULLSCREEN TAIWANESE ARCHIVAL ARENA (3D PACK + 3D CARD)   -->
+    <!-- ========================================================= -->
+    <div id="arena-overlay" class="hidden fixed inset-0 z-50 bg-bamboo flex flex-col justify-between select-none">
+
+        <!-- Arena Top Bar -->
+        <div class="w-full border-b-2 border-sumi bg-xuan px-4 sm:px-6 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="font-mono text-xs uppercase tracking-widest text-sumi font-semibold" id="arena-player-badge">PARTICIPANT</span>
+                <span class="font-mono text-xs text-tea hidden sm:inline">|</span>
+                <span class="font-mono text-xs uppercase tracking-widest text-cinnabar hidden sm:inline" id="arena-stage-label">開運交換禮封包</span>
+            </div>
+            <button id="btn-arena-close" onclick="closeArena()" class="ui-btn ui-btn-secondary font-mono text-xs uppercase tracking-wider px-3 py-1.5">
+                [RETURN TO ROSTER]
+            </button>
+        </div>
+
+        <!-- Center 3D Stage -->
+        <div class="flex-1 w-full flex flex-col items-center justify-center p-4 sm:p-6 arena-stage overflow-hidden">
+
+            <!-- STAGE A: 3D Taiwanese Cinnabar & Brass Foil Booster Pack -->
+            <div id="stage-booster" class="flex flex-col items-center">
+                <p class="font-mono text-xs uppercase tracking-widest text-sumi mb-5 border border-sumi bg-xuan px-4 py-2">
+                    DRAG ACROSS TOP SEAM TO TEAR OPEN | 橫向滑動撕開
+                </p>
+
+                <div id="booster-3d" class="booster-3d">
+                    <!-- Left and Right 3D Depth Planes -->
+                    <div class="pack-side-left"></div>
+                    <div class="pack-side-right"></div>
+
+                    <!-- Back Face -->
+                    <div class="pack-face pack-back flex items-center justify-center p-6">
+                        <div class="w-full h-full border border-brass flex items-center justify-center">
+                            <span class="font-tc text-sm tracking-widest text-champagne">開運交換禮封包</span>
+                        </div>
+                    </div>
+
+                    <!-- Front Face -->
+                    <div class="pack-face pack-front">
+                        <!-- Interactive Swipe-to-Rip Top Seam -->
+                        <div id="tear-seam-zone" class="tear-seam-zone" title="Drag left to right across top seam">
+                            <div class="tear-track">
+                                <div id="tear-fill" class="tear-fill"></div>
+                                <div id="pull-tab" class="pull-tab">[PULL / 撕開]</div>
+                            </div>
+                        </div>
+
+                        <!-- Top Detachable Foil Strip -->
+                        <div id="pack-top-strip" class="pack-top-strip">
+                            <div class="crimp-band w-full h-4"></div>
+                            <div class="h-8 px-3 flex items-center justify-between font-mono text-[10px] tracking-widest text-champagne">
+                                <span>CUT LINE</span>
+                                <span>台北限定</span>
+                            </div>
+                        </div>
+
+                        <!-- Main Sleeve Body (Deep Cinnabar Red #9A2820) -->
+                        <div class="pack-body">
+                            <div class="pack-sheen"></div>
+
+                            <!-- Double 1px Antique Gold Framing + Vertical TC Lettering -->
+                            <div class="relative z-10 flex-1 p-3.5 flex flex-col justify-between pointer-events-none">
+                                <div class="border border-brass p-1 flex-1 flex flex-col">
+                                    <div class="border border-champagne/70 p-3 flex-1 flex flex-col justify-between relative">
+                                        <!-- Top Row -->
+                                        <div class="flex items-center justify-between border-b border-brass/70 pb-2 font-mono text-[10px] tracking-widest text-champagne">
+                                            <span>FORMOSA ARCHIVE</span>
+                                            <span id="pack-slot-label">NO. 01</span>
+                                        </div>
+
+                                        <!-- Center Vertical Traditional Chinese Typography + Square Seal -->
+                                        <div class="my-auto flex items-center justify-center gap-5 py-3">
+                                            <div class="vertical-tc font-tc text-2xl sm:text-3xl font-bold tracking-[0.28em] text-xuan leading-none">
+                                                秘密禮物
+                                            </div>
+                                            <div class="flex flex-col items-center gap-3">
+                                                <div class="seal-stamp-filled w-10 h-10 text-lg">封</div>
+                                                <div class="vertical-tc font-tc text-xs tracking-[0.3em] text-champagne">
+                                                    限定封包
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Bottom Stamped Player Name -->
+                                        <div class="border-t border-brass/70 pt-2 flex items-center justify-between font-mono text-[10px] tracking-wider text-champagne">
+                                            <span class="uppercase">HOLDER</span>
+                                            <span id="pack-holder-name" class="text-xuan font-semibold truncate max-w-[140px]">PARTICIPANT</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Heat-Sealed Crimp -->
+                            <div class="crimp-band w-full h-5 relative z-10 border-t border-sumi"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STAGE B: 3D Collectible Card Inspector (Formosan Archival Edition) -->
+            <div id="stage-card" class="hidden flex flex-col items-center card-scene">
+                <div id="card-pivot" class="card-pivot">
+                    <div id="card-flipper" class="card-flipper">
+
+                        <!-- FRONT OF CARD: Heavy Matte Formosan Cypress Green (#1A362B) -->
+                        <div class="card-surface card-front">
+                            <div class="card-sheen"></div>
+                            <!-- Double 1px Antique Gold Inner Frame -->
+                            <div class="w-full h-full border border-brass p-1 relative z-10">
+                                <div class="w-full h-full border border-champagne/75 p-3 flex flex-col justify-between relative">
+                                    <!-- Taiwanese Geometric Corner Brackets -->
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="absolute top-1.5 left-1.5 pointer-events-none">
+                                        <path d="M1 15V1H15M1 6H6V1" stroke="#DFC88E" stroke-width="1"/>
+                                    </svg>
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="absolute top-1.5 right-1.5 pointer-events-none">
+                                        <path d="M15 15V1H1M15 6H10V1" stroke="#DFC88E" stroke-width="1"/>
+                                    </svg>
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="absolute bottom-1.5 left-1.5 pointer-events-none">
+                                        <path d="M1 1V15H15M1 10H6V15" stroke="#DFC88E" stroke-width="1"/>
+                                    </svg>
+                                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="absolute bottom-1.5 right-1.5 pointer-events-none">
+                                        <path d="M15 1V15H1M15 10H10V15" stroke="#DFC88E" stroke-width="1"/>
+                                    </svg>
+
+                                    <!-- Top Metadata Line -->
+                                    <div class="flex items-center justify-between border-b border-brass/60 pb-2 pt-1 px-2 font-mono text-[10px] tracking-widest text-champagne">
+                                        <span id="card-serial">FORMOSA ARCHIVE // NO. 01</span>
+                                        <span class="seal-stamp-filled px-1.5 py-0.5 text-[10px]">大吉</span>
+                                    </div>
+
+                                    <!-- Center Recipient Display -->
+                                    <div class="my-auto flex flex-col items-center text-center py-4 px-2">
+                                        <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-champagne mb-2">ASSIGNED RECIPIENT | 贈禮對象</p>
+                                        <div id="card-target-name" class="font-serif text-4xl sm:text-5xl text-xuan leading-tight break-words max-w-full">
+                                            Recipient
+                                        </div>
+                                        <div class="mt-4 w-12 h-px bg-brass"></div>
+                                    </div>
+
+                                    <!-- Bottom Archival Spec Block -->
+                                    <div class="border-t border-brass/60 pt-2.5 pb-1 px-2 space-y-1 font-mono text-[10px] tracking-wider text-champagne">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-champagne/70">EVENT</span>
+                                            <span id="card-event-title" class="text-xuan truncate max-w-[160px]">WINTER EXCHANGE</span>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-champagne/70">GIVER</span>
+                                            <span id="card-giver-val" class="text-xuan truncate max-w-[160px]">PLAYER</span>
+                                        </div>
+                                        <div id="card-budget-row" class="hidden flex items-center justify-between">
+                                            <span class="text-champagne/70">BUDGET</span>
+                                            <span id="card-budget-val" class="text-xuan"></span>
+                                        </div>
+                                        <div id="card-date-row" class="hidden flex items-center justify-between">
+                                            <span class="text-champagne/70">EXCHANGE</span>
+                                            <span id="card-date-val" class="text-xuan"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- BACK OF CARD: Deep Cinnabar Red + Taiwanese Iron-Window-Grille (鐵窗花) -->
+                        <div class="card-surface card-back">
+                            <div class="card-sheen"></div>
+                            <div class="w-full h-full border border-brass p-1 relative z-10">
+                                <div class="w-full h-full border border-champagne/75 p-3 flex flex-col justify-between items-center relative">
+                                    <div class="w-full flex items-center justify-between font-mono text-[10px] tracking-widest text-champagne">
+                                        <span>FORMOSA</span>
+                                        <span>鐵窗花紋</span>
+                                    </div>
+
+                                    <!-- Flat 1px Antique Gold Tiechuanghua SVG Pattern + Central Brass Seal -->
+                                    <div class="my-auto relative flex items-center justify-center">
+                                        <svg width="168" height="220" viewBox="0 0 168 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <rect x="1" y="1" width="166" height="218" stroke="#A88438" stroke-width="1"/>
+                                            <rect x="11" y="11" width="146" height="198" stroke="#DFC88E" stroke-width="1"/>
+                                            <line x1="11" y1="55" x2="157" y2="55" stroke="#A88438" stroke-width="1"/>
+                                            <line x1="11" y1="165" x2="157" y2="165" stroke="#A88438" stroke-width="1"/>
+                                            <line x1="55" y1="11" x2="55" y2="209" stroke="#A88438" stroke-width="1"/>
+                                            <line x1="113" y1="11" x2="113" y2="209" stroke="#A88438" stroke-width="1"/>
+                                            <polygon points="84,11 157,110 84,209 11,110" stroke="#DFC88E" stroke-width="1"/>
+                                            <polygon points="84,33 135,110 84,187 33,110" stroke="#A88438" stroke-width="1"/>
+                                            <rect x="44" y="70" width="80" height="80" fill="#8E241C" stroke="#DFC88E" stroke-width="1"/>
+                                            <rect x="50" y="76" width="68" height="68" stroke="#A88438" stroke-width="1"/>
+                                        </svg>
+                                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                                            <span class="font-tc text-lg font-bold tracking-[0.25em] text-champagne leading-tight">秘密</span>
+                                            <span class="font-tc text-lg font-bold tracking-[0.25em] text-champagne leading-tight">聖誕</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="w-full flex items-center justify-between font-mono text-[10px] tracking-widest text-champagne">
+                                        <span>CONFIDENTIAL</span>
+                                        <span>限定版</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <p class="font-mono text-[11px] uppercase tracking-wider text-tea mt-5">
+                    MOVE POINTER OR DRAG CARD TO TILT IN 3D
+                </p>
+            </div>
+        </div>
+
+        <!-- Arena Bottom Controls -->
+        <div class="w-full border-t-2 border-sumi bg-xuan px-4 sm:px-6 py-3.5 flex items-center justify-center gap-3">
+            <button id="btn-flip-card" onclick="toggleCardFlip()" class="hidden ui-btn ui-btn-secondary font-mono text-xs uppercase tracking-widest px-5 py-2.5">
+                [FLIP CARD / 翻面]
+            </button>
+            <button id="btn-arena-done" onclick="closeArena()" class="hidden ui-btn ui-btn-primary font-mono text-xs uppercase tracking-widest px-6 py-2.5">
+                [RETURN TO ROSTER]
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: Spoiler-Free Host Admin Panel                    -->
+    <!-- ========================================================= -->
+    <div id="modal-admin" class="hidden fixed inset-0 z-40 bg-sumi/75 flex items-center justify-center p-4">
+        <div class="bg-xuan border-2 border-sumi max-w-lg w-full max-h-[90vh] flex flex-col">
+            <div class="px-5 py-3.5 bg-kraft border-b border-sumi flex items-center justify-between">
+                <span class="font-mono text-xs uppercase tracking-widest text-sumi">HOST ADMIN PANEL | 主辦管理</span>
+                <button onclick="closeModal('modal-admin')" class="ui-btn ui-btn-secondary font-mono text-xs px-2.5 py-1">[CLOSE]</button>
+            </div>
+
+            <div class="p-6 overflow-y-auto flex-1">
+                <!-- Admin Login -->
+                <div id="admin-login-view">
+                    <p class="text-sm text-tea mb-4">Enter your 4-digit Host Admin PIN to manage the roster and reset forgotten PINs.</p>
+                    <input type="password" id="admin-pin-input" inputmode="numeric" maxlength="4" placeholder="0000"
+                        class="ui-input w-full text-center font-mono text-2xl tracking-[0.5em] py-3 mb-4">
+                    <button onclick="unlockAdminPanel()" class="w-full ui-btn ui-btn-primary font-mono text-xs uppercase tracking-widest py-3">
+                        [UNLOCK ADMIN PANEL]
+                    </button>
+                </div>
+
+                <!-- Admin Dashboard -->
+                <div id="admin-dashboard-view" class="hidden space-y-6">
+                    <div class="p-4 bg-bamboo border border-sumi flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <p class="font-mono text-xs uppercase tracking-wider text-sumi">SHARE ROSTER LINK</p>
+                            <p class="text-xs text-tea mt-0.5">Send this URL to all participants.</p>
+                        </div>
+                        <button onclick="copyShareLink()" class="ui-btn ui-btn-primary font-mono text-xs uppercase tracking-wider px-4 py-2 shrink-0">
+                            [COPY URL]
+                        </button>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-mono text-xs uppercase tracking-wider text-sumi">LIVE PACK STATUS</span>
+                            <span class="font-mono text-[11px] text-tea">MATCHES HIDDEN</span>
+                        </div>
+                        <div id="admin-checklist" class="border border-sumi border-b-0 bg-bamboo">
+                            <!-- Admin rows injected here -->
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-sumi">
+                        <div id="reset-confirm-box" class="hidden mb-3 p-4 bg-bamboo border-2 border-cinnabar">
+                            <p class="font-mono text-xs uppercase tracking-wider text-cinnabar mb-1">CONFIRM FULL RESET</p>
+                            <p class="text-xs text-tea mb-3">All opened packs will be cleared and you will return to the setup wizard.</p>
+                            <div class="flex gap-2">
+                                <button onclick="executeResetEvent()" class="flex-1 ui-btn ui-btn-danger font-mono text-xs uppercase tracking-wider py-2">
+                                    [CONFIRM RESET]
+                                </button>
+                                <button onclick="toggleResetConfirm(false)" class="flex-1 ui-btn ui-btn-secondary font-mono text-xs uppercase tracking-wider py-2">
+                                    [CANCEL]
+                                </button>
+                            </div>
+                        </div>
+                        <button id="btn-show-reset-confirm" onclick="toggleResetConfirm(true)" class="w-full ui-btn ui-btn-danger font-mono text-xs uppercase tracking-widest py-3">
+                            [RESET AND RESHUFFLE EVENT]
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- Firebase, Web Audio, and 3D Interaction Script            -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ---------------------------------------------------------
+        // 1. Global State
+        // ---------------------------------------------------------
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = {
+          apiKey: "AIzaSyB4x5lnMP5-Qp00XVk6rgJ0Nr2GCYyquqU",
+          authDomain: "ronde-des-lutins-taiwan.firebaseapp.com",
+          projectId: "ronde-des-lutins-taiwan",
+          storageBucket: "ronde-des-lutins-taiwan.firebasestorage.app",
+          messagingSenderId: "808178839045",
+          appId: "1:808178839045:web:741f4770e92119d4f2366c",
+          measurementId: "G-4LN16CEBT3"
         };
 
-        let currentLang = localStorage.getItem('appLang') || 'en';
-        let lastNewPRU = null;
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let eventDocRef = null;
+        let currentEventData = null;
 
-        function t(key, vars = {}) {
-            const dict = i18n[currentLang] || i18n.en;
-            let str = dict[key] || key;
-            Object.keys(vars).forEach(k => {
-                str = str.replaceAll(`{${k}}`, vars[k]);
+        let setupParticipants = [];
+        let activeParticipantId = null;
+        let pendingPinForRip = null;
+        let isAdminUnlocked = false;
+        let isSoundEnabled = true;
+
+        // Booster rip state
+        let isRipping = false;
+        let ripCompleted = false;
+        let ripProgress = 0;
+
+        // ---------------------------------------------------------
+        // 2. Web Audio API Synthesizer (No external sound URLs)
+        // ---------------------------------------------------------
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!isSoundEnabled) return null;
+            if (!audioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) audioCtx = new AudioCtx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playPaperRipTick(progress) {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            try {
+                const len = Math.floor(ctx.sampleRate * 0.035);
+                const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < len; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+                }
+                const src = ctx.createBufferSource();
+                src.buffer = buffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1400 + progress * 1900;
+                filter.Q.value = 2.0;
+
+                const gain = ctx.createGain();
+                gain.gain.value = 0.07;
+
+                src.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                src.start();
+            } catch {}
+        }
+
+        function playCardSlideSound() {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            try {
+                const len = Math.floor(ctx.sampleRate * 0.16);
+                const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < len; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI) * 0.5;
+                }
+                const src = ctx.createBufferSource();
+                src.buffer = buffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(900, ctx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(2400, ctx.currentTime + 0.15);
+
+                const gain = ctx.createGain();
+                gain.gain.value = 0.08;
+
+                src.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                src.start();
+            } catch {}
+        }
+
+        function playHarmonicRevealChord() {
+            const ctx = getAudioCtx();
+            if (!ctx) return;
+            try {
+                const now = ctx.currentTime;
+                // East Asian pentatonic chime: D5, E5, G5, A5, D6
+                const freqs = [587.33, 659.25, 783.99, 880.00, 1174.66];
+                freqs.forEach((f, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + idx * 0.065);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.065);
+                    gain.gain.exponentialRampToValueAtTime(0.055, now + idx * 0.065 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.065 + 0.95);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.065);
+                    osc.stop(now + idx * 0.065 + 1.0);
+                });
+            } catch {}
+        }
+
+        window.toggleSound = function() {
+            isSoundEnabled = !isSoundEnabled;
+            document.getElementById('btn-sound-toggle').textContent = isSoundEnabled ? '[SOUND: ON]' : '[SOUND: OFF]';
+            showToast(isSoundEnabled ? 'SOUND ENABLED.' : 'SOUND MUTED.', 'info');
+        };
+
+        // ---------------------------------------------------------
+        // 3. UI Helpers (Toasts, Views, Modals)
+        // ---------------------------------------------------------
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-jade text-xuan border-sumi',
+                error: 'bg-cinnabar text-xuan border-sumi',
+                info: 'bg-xuan text-sumi border-sumi'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 border-2 font-mono text-xs uppercase tracking-wider ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        function showView(viewId) {
+            ['view-loading', 'view-error', 'view-setup', 'view-main'].forEach(id => {
+                document.getElementById(id).classList.toggle('hidden', id !== viewId);
             });
-            return str;
+            document.getElementById('btn-open-admin').classList.toggle('hidden', viewId !== 'view-main');
         }
 
-        function locale() {
-            return currentLang === 'fr' ? 'fr-FR' : 'en-US';
-        }
+        window.closeModal = function(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        };
 
-        function formatMoney(value) {
-            return value.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-        }
-
-        function formatNumber(value) {
-            return value.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-
-        function applyLanguage(lang) {
-            currentLang = i18n[lang] ? lang : 'en';
-            localStorage.setItem('appLang', currentLang);
-            document.documentElement.lang = currentLang;
-
-            document.getElementById('appTitle').textContent = t('appTitle');
-            document.getElementById('labelCurrentPRU').textContent = t('labelCurrentPRU');
-            document.getElementById('labelCurrentShares').textContent = t('labelCurrentShares');
-            document.getElementById('labelNewSharePrice').textContent = t('labelNewSharePrice');
-            document.getElementById('labelAddShares').textContent = t('labelAddShares');
-            document.getElementById('labelTransactionFees').textContent = t('labelTransactionFees');
-            document.getElementById('calculateBtn').textContent = t('calculate');
-            document.getElementById('sellSectionTitle').textContent = t('sellTitle');
-            document.getElementById('labelSellPrice').textContent = t('labelSellPrice');
-            document.getElementById('labelSellShares').textContent = t('labelSellShares');
-            document.getElementById('simulateSellBtn').textContent = t('simulateSell');
-
-            document.getElementById('currentPRU').placeholder = t('phPriceA');
-            document.getElementById('currentShares').placeholder = t('phSharesA');
-            document.getElementById('newSharePrice').placeholder = t('phPriceB');
-            document.getElementById('addShares').placeholder = t('phSharesB');
-            document.getElementById('transactionFees').placeholder = t('phFees');
-            document.getElementById('sellPrice').placeholder = t('phSellPrice');
-            document.getElementById('sellShares').placeholder = t('phSellShares');
-
-            updateCurrentHint();
-            updateNewHint();
-            if (document.getElementById('result').style.display !== 'none') calculate();
-            if (document.getElementById('resultSell').style.display !== 'none') simulateSell();
-        }
-
-        function updateCurrentHint() {
-            let pru = parseFloat(document.getElementById('currentPRU').value);
-            let shares = parseFloat(document.getElementById('currentShares').value);
-            let hint = document.getElementById('hintCurrentValue');
-            if (!isNaN(pru) && !isNaN(shares) && pru > 0 && shares > 0) {
-                hint.textContent = t('hintCurrent', { value: formatMoney(pru * shares) });
-                hint.classList.add('active');
-            } else {
-                hint.textContent = '';
-                hint.classList.remove('active');
+        // ---------------------------------------------------------
+        // 4. Mathematical Derangement Shuffle
+        // ---------------------------------------------------------
+        function generateDerangement(names) {
+            const n = names.length;
+            if (n < 2) throw new Error("Need at least 2 participants");
+            for (let attempt = 0; attempt < 100; attempt++) {
+                const shuffled = [...names];
+                for (let i = n - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                if (shuffled.every((name, idx) => name !== names[idx])) return shuffled;
             }
-        }
-
-        function updateNewHint() {
-            let price = parseFloat(document.getElementById('newSharePrice').value);
-            let shares = parseFloat(document.getElementById('addShares').value);
-            let fees = parseFloat(document.getElementById('transactionFees').value) / 100;
-            let hint = document.getElementById('hintNewValue');
-            if (!isNaN(price) && !isNaN(shares) && price > 0 && shares > 0) {
-                let total = price * shares * (1 + (isNaN(fees) ? 0 : fees));
-                hint.textContent = t('hintPurchase', { value: formatMoney(total) });
-                hint.classList.add('active');
-            } else {
-                hint.textContent = '';
-                hint.classList.remove('active');
+            const fallback = [...names];
+            for (let i = n - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * i);
+                [fallback[i], fallback[j]] = [fallback[j], fallback[i]];
             }
+            return fallback;
         }
 
-        ['currentPRU', 'currentShares'].forEach(id =>
-            document.getElementById(id).addEventListener('input', updateCurrentHint)
-        );
-        ['newSharePrice', 'addShares', 'transactionFees'].forEach(id =>
-            document.getElementById(id).addEventListener('input', updateNewHint)
-        );
-
-        function calculate() {
-            let currentPRU = parseFloat(document.getElementById('currentPRU').value);
-            let currentShares = parseFloat(document.getElementById('currentShares').value);
-            let newSharePrice = parseFloat(document.getElementById('newSharePrice').value);
-            let addShares = parseFloat(document.getElementById('addShares').value);
-            let transactionFees = parseFloat(document.getElementById('transactionFees').value) / 100;
-
-            let totalNewShares = newSharePrice * addShares;
-            let fees = totalNewShares * transactionFees;
-
-            let newPRU = ((currentPRU * currentShares) + totalNewShares + fees) / (currentShares + addShares);
-            let totalShares = currentShares + addShares;
-            let totalValue = newPRU * totalShares;
-
-            lastNewPRU = newPRU;
-
-            const resultEl = document.getElementById('result');
-            resultEl.style.display = 'block';
-            resultEl.innerHTML = `
-                <div class="result-line result-highlight"><span class="label">${t('resultNew')}</span> <span class="value">${formatNumber(newPRU)} €</span></div>
-                <div class="result-line result-highlight"><span class="label">${t('resultTotal', { shares: totalShares })}</span> <span class="value">${formatMoney(totalValue)}</span></div>
-            `;
+        // ---------------------------------------------------------
+        // 5. Setup Wizard Logic
+        // ---------------------------------------------------------
+        function padTwo(num) {
+            return String(num).padStart(2, '0');
         }
 
-        function benefitClass(val) {
-            return val > 0 ? 'gain' : val < 0 ? 'loss' : 'neutral';
-        }
+        function renderSetupParticipants() {
+            const listEl = document.getElementById('setup-participants-list');
+            const badgeEl = document.getElementById('setup-count-badge');
+            badgeEl.textContent = `${padTwo(setupParticipants.length)} REGISTERED`;
 
-        function benefitSign(val) {
-            return val > 0 ? '+' : '';
-        }
-
-        function simulateSell() {
-            let sellPrice = parseFloat(document.getElementById('sellPrice').value);
-            let sellShares = parseFloat(document.getElementById('sellShares').value);
-            let currentPRU = parseFloat(document.getElementById('currentPRU').value);
-            let currentShares = parseFloat(document.getElementById('currentShares').value);
-            let addShares = parseFloat(document.getElementById('addShares').value);
-            let resultDiv = document.getElementById('resultSell');
-
-            if (isNaN(sellPrice) || isNaN(sellShares) || sellShares <= 0 || sellPrice <= 0) {
-                resultDiv.style.display = 'block';
-                resultDiv.innerHTML = `<div class="neutral">${t('sellError')}</div>`;
+            if (setupParticipants.length === 0) {
+                listEl.innerHTML = `<span class="font-mono text-xs text-tea self-center">NO PARTICIPANTS REGISTERED.</span>`;
                 return;
             }
 
-            let proceeds = sellPrice * sellShares;
-            let html = `<div class="result-line">${t('proceeds', { shares: sellShares })} <strong>${formatMoney(proceeds)}</strong></div>`;
-
-            if (!isNaN(currentPRU) && currentPRU > 0 && !isNaN(currentShares) && currentShares > 0) {
-                let sharesOld = Math.min(sellShares, currentShares);
-                let gainOld = (sellPrice - currentPRU) * sharesOld;
-                let gainOldPct = ((sellPrice - currentPRU) / currentPRU) * 100;
-                let cls = benefitClass(gainOld);
-                let capNote = sharesOld < sellShares
-                    ? ` <span style="font-size:0.8em;color:#7f8c8d;">${t('capBefore', { shares: sharesOld })}</span>`
-                    : '';
-                html += `<div class="result-line ${cls}">${t('pnlBefore', { pru: formatNumber(currentPRU), shares: sharesOld, cap: capNote })}<br><span class="sell-value">${benefitSign(gainOld)}${formatMoney(gainOld)}</span> <span class="sell-pct">(${benefitSign(gainOldPct)}${formatNumber(gainOldPct)} %)</span></div>`;
-            }
-
-            if (lastNewPRU !== null) {
-                let totalSharesAfter = (!isNaN(currentShares) ? currentShares : 0) + (!isNaN(addShares) ? addShares : 0);
-                let sharesNew = totalSharesAfter > 0 ? Math.min(sellShares, totalSharesAfter) : sellShares;
-                let gainNew = (sellPrice - lastNewPRU) * sharesNew;
-                let gainNewPct = ((sellPrice - lastNewPRU) / lastNewPRU) * 100;
-                let cls = benefitClass(gainNew);
-                let capNote = sharesNew < sellShares
-                    ? ` <span style="font-size:0.8em;color:#7f8c8d;">${t('capAfter', { shares: sharesNew })}</span>`
-                    : '';
-                html += `<div class="result-line ${cls}">${t('pnlAfter', { pru: formatNumber(lastNewPRU), shares: sharesNew, cap: capNote })}<br><span class="sell-value">${benefitSign(gainNew)}${formatMoney(gainNew)}</span> <span class="sell-pct">(${benefitSign(gainNewPct)}${formatNumber(gainNewPct)} %)</span></div>`;
-            } else {
-                html += `<div class="neutral result-line">${t('needNew')}</div>`;
-            }
-
-            resultDiv.style.display = 'block';
-            resultDiv.innerHTML = html;
+            listEl.innerHTML = setupParticipants.map((name, idx) => `
+                <span class="inline-flex items-center gap-2 bg-bamboo border border-sumi text-sumi font-mono text-xs px-2.5 py-1">
+                    <span>${padTwo(idx + 1)} / ${escapeHtml(name)}</span>
+                    <button type="button" onclick="removeSetupParticipant(${idx})" class="ui-btn text-cinnabar hover:bg-cinnabar hover:text-xuan px-1" aria-label="Remove">[X]</button>
+                </span>
+            `).join('');
         }
 
-        document.getElementById('languageSelect').addEventListener('change', (e) => {
-            applyLanguage(e.target.value);
-        });
+        window.addParticipantFromInput = function() {
+            const input = document.getElementById('setup-name-input');
+            const raw = input.value.trim();
+            if (!raw) return;
 
-        document.getElementById('languageSelect').value = currentLang;
-        applyLanguage(currentLang);
-    </script>
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
-                    .then(registration => {
-                        console.log('Service Worker registered successfully:', registration.scope);
-                        
-                        // Check for updates every hour
-                        setInterval(() => {
-                            registration.update();
-                            console.log('Checking for updates...');
-                        }, 3600000); // 1 hour
-                        
-                        // Check immediately for an update
-                        registration.update();
-                    })
-                    .catch(err => {
-                        console.log('Service Worker registration failed:', err);
-                    });
-                
-                // Detect when a new Service Worker is waiting
-                navigator.serviceWorker.addEventListener('controllerchange', () => {
-                    console.log('New version detected, reloading...');
-                    window.location.reload();
-                });
+            const parts = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+            let added = 0;
+            parts.forEach(name => {
+                if (!setupParticipants.some(p => p.toLowerCase() === name.toLowerCase())) {
+                    setupParticipants.push(name);
+                    added++;
+                }
             });
+            if (added === 0 && parts.length > 0) showToast('NAME ALREADY REGISTERED.', 'info');
+            input.value = '';
+            input.focus();
+            renderSetupParticipants();
+        };
+
+        window.removeSetupParticipant = function(idx) {
+            setupParticipants.splice(idx, 1);
+            renderSetupParticipants();
+        };
+
+        document.getElementById('setup-name-input').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                window.addParticipantFromInput();
+            }
+        });
+
+        window.handleCreateEvent = async function(e) {
+            e.preventDefault();
+            if (!currentUser) return showToast('CONNECTING TO ARCHIVE. PLEASE WAIT.', 'error');
+
+            const leftover = document.getElementById('setup-name-input').value.trim();
+            if (leftover) window.addParticipantFromInput();
+
+            if (setupParticipants.length < 3) {
+                return showToast('MINIMUM 3 PARTICIPANTS REQUIRED.', 'error');
+            }
+
+            const title = document.getElementById('setup-title').value.trim() || 'Winter Exchange';
+            const budget = document.getElementById('setup-budget').value.trim();
+            const exchangeDate = document.getElementById('setup-date').value;
+            const hostPin = document.getElementById('setup-host-pin').value.trim();
+
+            if (!/^\d{4}$/.test(hostPin)) {
+                return showToast('HOST ADMIN PIN MUST BE 4 DIGITS.', 'error');
+            }
+
+            const btn = document.getElementById('btn-create-event');
+            btn.disabled = true;
+            btn.textContent = 'SEALING PACKS...';
+
+            try {
+                const assignments = generateDerangement(setupParticipants);
+                const participantsPayload = setupParticipants.map((name, idx) => ({
+                    id: `p_${idx}_${Date.now()}`,
+                    slotIndex: idx + 1,
+                    name,
+                    assignedTo: assignments[idx],
+                    hasPicked: false,
+                    pin: null,
+                    pickedAt: null
+                }));
+
+                await setDoc(eventDocRef, {
+                    title,
+                    budget,
+                    exchangeDate,
+                    hostPin,
+                    createdAt: Date.now(),
+                    participants: participantsPayload
+                });
+
+                showToast('BOOSTER PACKS SEALED. ROSTER LIVE.', 'success');
+            } catch (err) {
+                console.error('Create event error:', err);
+                showToast('FAILED TO SAVE EVENT. TRY AGAIN.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '[SEAL HONGBAO PACKS AND LAUNCH ROSTER]';
+            }
+        };
+
+        // ---------------------------------------------------------
+        // 6. Live Shared Roster Rendering
+        // ---------------------------------------------------------
+        function renderMainView(data) {
+            document.getElementById('display-title').textContent = data.title || 'Secret Santa';
+
+            const metaEl = document.getElementById('display-meta');
+            const metaItems = [];
+            if (data.budget) {
+                metaItems.push(`<span>BUDGET: <strong class="text-sumi">${escapeHtml(data.budget)}</strong></span>`);
+            }
+            if (data.exchangeDate) {
+                metaItems.push(`<span>EXCHANGE: <strong class="text-sumi">${escapeHtml(formatDate(data.exchangeDate))}</strong></span>`);
+            }
+            metaEl.innerHTML = metaItems.join('<span class="text-rule">|</span>');
+
+            const participants = data.participants || [];
+            const total = participants.length;
+            const openedCount = participants.filter(p => p.hasPicked).length;
+
+            const progressSummary = `${openedCount} / ${total} PACKS OPENED`;
+            document.getElementById('progress-text').textContent = progressSummary;
+            document.getElementById('header-progress-inline').textContent = `FORMOSA ARCHIVE | ${progressSummary}`;
+
+            // Render flat segmented progress bar
+            const segEl = document.getElementById('segmented-progress');
+            segEl.innerHTML = participants.map(p => `
+                <div class="h-2.5 flex-1 border border-sumi ${p.hasPicked ? 'bg-jade' : 'bg-xuan'}"></div>
+            `).join('');
+
+            // Render archival roster rows with Traditional Chinese stamp badges
+            const listEl = document.getElementById('participants-list');
+            listEl.innerHTML = participants.map((p, idx) => {
+                const slot = `${padTwo(idx + 1)}/${padTwo(total)}`;
+                const statusBadge = p.hasPicked
+                    ? `<span class="inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 bg-jade text-xuan border border-sumi">[開 OPENED]</span>`
+                    : `<span class="inline-block font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 bg-cinnabar text-xuan border border-sumi">[封 SEALED]</span>`;
+
+                return `
+                    <div onclick="openParticipantFlow('${p.id}')" class="roster-row grid grid-cols-12 items-center px-4 py-4">
+                        <div class="col-span-2 sm:col-span-2 font-mono text-xs text-tea">${slot}</div>
+                        <div class="col-span-6 sm:col-span-7 font-serif text-2xl sm:text-3xl text-sumi leading-none truncate pr-2">${escapeHtml(p.name)}</div>
+                        <div class="col-span-4 sm:col-span-3 text-right">${statusBadge}</div>
+                    </div>
+                `;
+            }).join('');
+
+            if (isAdminUnlocked) renderAdminChecklist(participants);
         }
 
-        // Detect PWA install prompt
-        let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            console.log('The app can be installed');
+        // ---------------------------------------------------------
+        // 7. Participant Flow (PIN Modals -> 3D Arena)
+        // ---------------------------------------------------------
+        window.openParticipantFlow = function(participantId) {
+            if (!currentEventData) return;
+            const participant = currentEventData.participants.find(p => p.id === participantId);
+            if (!participant) return;
+
+            activeParticipantId = participantId;
+
+            if (!participant.hasPicked) {
+                document.getElementById('pick-name-confirm').textContent = participant.name;
+                document.getElementById('pick-pin-input').value = '';
+                document.getElementById('modal-create-pin').classList.remove('hidden');
+                setTimeout(() => document.getElementById('pick-pin-input').focus(), 80);
+            } else {
+                document.getElementById('already-name').textContent = participant.name;
+                document.getElementById('verify-pin-input').value = '';
+                document.getElementById('pin-reset-notice').classList.toggle('hidden', participant.pin !== null);
+                document.getElementById('modal-verify-pin').classList.remove('hidden');
+                setTimeout(() => document.getElementById('verify-pin-input').focus(), 80);
+            }
+        };
+
+        window.enterPackArena = function() {
+            const pin = document.getElementById('pick-pin-input').value.trim();
+            if (!/^\d{4}$/.test(pin)) {
+                return showToast('ENTER A 4-DIGIT NUMERIC PIN.', 'error');
+            }
+            const idx = currentEventData?.participants.findIndex(p => p.id === activeParticipantId);
+            if (idx === -1 || idx === undefined) return;
+            const participant = currentEventData.participants[idx];
+
+            pendingPinForRip = pin;
+            closeModal('modal-create-pin');
+            openArenaForPackOpening(participant, idx + 1);
+        };
+
+        window.verifyPinAndInspectCard = async function() {
+            if (!currentEventData || !activeParticipantId) return;
+            const idx = currentEventData.participants.findIndex(p => p.id === activeParticipantId);
+            if (idx === -1) return;
+            const participant = currentEventData.participants[idx];
+
+            const enteredPin = document.getElementById('verify-pin-input').value.trim();
+
+            if (participant.pin === null) {
+                if (!/^\d{4}$/.test(enteredPin)) {
+                    return showToast('ENTER A NEW 4-DIGIT NUMERIC PIN.', 'error');
+                }
+                try {
+                    await runTransaction(db, async (transaction) => {
+                        const snap = await transaction.get(eventDocRef);
+                        if (!snap.exists()) return;
+                        const data = snap.data();
+                        const updated = data.participants.map(p =>
+                            p.id === activeParticipantId ? { ...p, pin: enteredPin } : p
+                        );
+                        transaction.update(eventDocRef, { participants: updated });
+                    });
+                    showToast('NEW PIN SAVED.', 'success');
+                } catch {
+                    return showToast('COULD NOT SAVE PIN. TRY AGAIN.', 'error');
+                }
+            } else if (enteredPin !== participant.pin) {
+                return showToast('INCORRECT PIN. CONTACT HOST IF FORGOTTEN.', 'error');
+            }
+
+            closeModal('modal-verify-pin');
+            openArenaForCardInspection(participant, idx + 1);
+        };
+
+        // ---------------------------------------------------------
+        // 8. 3D Booster Pack Opening & Swipe-to-Rip Mechanics
+        // ---------------------------------------------------------
+        function openArenaForPackOpening(participant, slotNumber) {
+            ripCompleted = false;
+            isRipping = false;
+            ripProgress = 0;
+
+            document.getElementById('arena-player-badge').textContent = participant.name.toUpperCase();
+            document.getElementById('arena-stage-label').textContent = `開運交換禮封包 // NO. ${padTwo(slotNumber)}`;
+            document.getElementById('pack-slot-label').textContent = `NO. ${padTwo(slotNumber)}`;
+            document.getElementById('pack-holder-name').textContent = participant.name.toUpperCase();
+
+            document.getElementById('stage-booster').classList.remove('hidden');
+            document.getElementById('stage-card').classList.add('hidden');
+            document.getElementById('btn-flip-card').classList.add('hidden');
+            document.getElementById('btn-arena-done').classList.add('hidden');
+            document.getElementById('btn-arena-close').classList.remove('hidden');
+
+            const booster = document.getElementById('booster-3d');
+            booster.classList.remove('pack-exit');
+            booster.style.transform = 'rotateX(0deg) rotateY(0deg)';
+
+            const strip = document.getElementById('pack-top-strip');
+            strip.classList.remove('strip-detached');
+            strip.style.transform = '';
+
+            document.getElementById('tear-fill').style.width = '0%';
+            document.getElementById('pull-tab').style.left = '0px';
+            document.getElementById('pull-tab').classList.remove('hidden');
+
+            document.getElementById('arena-overlay').classList.remove('hidden');
+        }
+
+        function openArenaForCardInspection(participant, slotNumber) {
+            populateCard(participant.assignedTo, participant.name, slotNumber);
+
+            document.getElementById('arena-player-badge').textContent = participant.name.toUpperCase();
+            document.getElementById('arena-stage-label').textContent = `FORMOSA ARCHIVE // NO. ${padTwo(slotNumber)}`;
+
+            document.getElementById('stage-booster').classList.add('hidden');
+            document.getElementById('stage-card').classList.remove('hidden');
+            document.getElementById('btn-flip-card').classList.remove('hidden');
+            document.getElementById('btn-arena-done').classList.remove('hidden');
+            document.getElementById('btn-arena-close').classList.remove('hidden');
+
+            const pivot = document.getElementById('card-pivot');
+            pivot.classList.remove('card-emerge');
+            pivot.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            document.getElementById('card-flipper').classList.remove('is-flipped');
+
+            document.getElementById('arena-overlay').classList.remove('hidden');
+        }
+
+        window.closeArena = function() {
+            document.getElementById('arena-overlay').classList.add('hidden');
+            activeParticipantId = null;
+            pendingPinForRip = null;
+        };
+
+        function populateCard(targetName, giverName, slotNumber) {
+            document.getElementById('card-serial').textContent = `FORMOSA ARCHIVE // NO. ${padTwo(slotNumber)}`;
+            document.getElementById('card-target-name').textContent = targetName;
+            document.getElementById('card-giver-val').textContent = (giverName || 'PARTICIPANT').toUpperCase();
+            document.getElementById('card-event-title').textContent = (currentEventData?.title || 'SECRET SANTA').toUpperCase();
+
+            const budgetRow = document.getElementById('card-budget-row');
+            if (currentEventData?.budget) {
+                document.getElementById('card-budget-val').textContent = currentEventData.budget.toUpperCase();
+                budgetRow.classList.remove('hidden');
+            } else {
+                budgetRow.classList.add('hidden');
+            }
+
+            const dateRow = document.getElementById('card-date-row');
+            if (currentEventData?.exchangeDate) {
+                document.getElementById('card-date-val').textContent = formatDate(currentEventData.exchangeDate).toUpperCase();
+                dateRow.classList.remove('hidden');
+            } else {
+                dateRow.classList.add('hidden');
+            }
+        }
+
+        // 3D Tilt on Booster Pack Body
+        const boosterEl = document.getElementById('booster-3d');
+        boosterEl.addEventListener('pointermove', (e) => {
+            if (isRipping || ripCompleted) return;
+            const rect = boosterEl.getBoundingClientRect();
+            const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+            const rotY = (x - 0.5) * 26;
+            const rotX = (0.5 - y) * 20;
+            boosterEl.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+            boosterEl.style.setProperty('--px', `${x * 100}%`);
+            boosterEl.style.setProperty('--py', `${y * 100}%`);
+        });
+        boosterEl.addEventListener('pointerleave', () => {
+            if (!isRipping && !ripCompleted) {
+                boosterEl.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            }
         });
 
-        // Notify when the app is installed
-        window.addEventListener('appinstalled', () => {
-            console.log('PWA installed successfully!');
-            deferredPrompt = null;
+        // Swipe-to-Rip Top Seam Events (Mouse + Touch)
+        const tearZone = document.getElementById('tear-seam-zone');
+        const tearFill = document.getElementById('tear-fill');
+        const pullTab = document.getElementById('pull-tab');
+        const topStrip = document.getElementById('pack-top-strip');
+        let lastAudioTime = 0;
+
+        tearZone.addEventListener('pointerdown', (e) => {
+            if (ripCompleted) return;
+            e.stopPropagation();
+            tearZone.setPointerCapture(e.pointerId);
+            isRipping = true;
+            getAudioCtx();
         });
+
+        tearZone.addEventListener('pointermove', (e) => {
+            if (!isRipping || ripCompleted) return;
+            e.stopPropagation();
+            const rect = tearZone.getBoundingClientRect();
+            const progress = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+            ripProgress = progress;
+
+            tearFill.style.width = `${progress * 100}%`;
+            pullTab.style.left = `${Math.min(rect.width - 46, Math.max(0, progress * rect.width - 20))}px`;
+            topStrip.style.transform = `translateY(${-progress * 10}px) rotateZ(${progress * 7}deg)`;
+
+            const now = performance.now();
+            if (now - lastAudioTime > 55 && progress > 0.04) {
+                playPaperRipTick(progress);
+                lastAudioTime = now;
+            }
+
+            if (progress >= 0.80) {
+                completeBoosterRip(rect.left + rect.width / 2, rect.top + rect.height / 2);
+            }
+        });
+
+        tearZone.addEventListener('pointerup', () => {
+            if (!isRipping || ripCompleted) return;
+            isRipping = false;
+            if (ripProgress < 0.80) {
+                tearFill.style.width = '0%';
+                pullTab.style.left = '0px';
+                topStrip.style.transform = '';
+            }
+        });
+
+        function spawnArchivalConfetti(originX, originY) {
+            const palette = ['#A82E25', '#A88438', '#DFC88E', '#9A2820', '#F3EDE0'];
+            for (let i = 0; i < 28; i++) {
+                const shard = document.createElement('div');
+                shard.className = 'confetti-shard';
+                shard.style.left = originX + 'px';
+                shard.style.top = originY + 'px';
+                shard.style.width = (Math.random() * 8 + 4) + 'px';
+                shard.style.height = (Math.random() * 4 + 3) + 'px';
+                shard.style.backgroundColor = palette[i % palette.length];
+                shard.style.setProperty('--tx', `${(Math.random() - 0.5) * 320}px`);
+                shard.style.setProperty('--ty', `${(Math.random() - 0.75) * 260}px`);
+                shard.style.setProperty('--rot', `${(Math.random() - 0.5) * 540}deg`);
+                document.body.appendChild(shard);
+                setTimeout(() => shard.remove(), 900);
+            }
+        }
+
+        async function completeBoosterRip(originX, originY) {
+            if (ripCompleted) return;
+            ripCompleted = true;
+            isRipping = false;
+
+            tearFill.style.width = '100%';
+            pullTab.classList.add('hidden');
+            topStrip.classList.add('strip-detached');
+            document.getElementById('btn-arena-close').classList.add('hidden');
+            spawnArchivalConfetti(originX, originY);
+            playCardSlideSound();
+
+            let assignedName = null;
+            let giverName = null;
+            let slotNumber = 1;
+            try {
+                await runTransaction(db, async (transaction) => {
+                    const snap = await transaction.get(eventDocRef);
+                    if (!snap.exists()) throw new Error('EVENT_MISSING');
+                    const data = snap.data();
+                    const idx = data.participants.findIndex(p => p.id === activeParticipantId);
+                    if (idx === -1) throw new Error('NOT_FOUND');
+                    if (data.participants[idx].hasPicked) throw new Error('ALREADY_PICKED');
+
+                    assignedName = data.participants[idx].assignedTo;
+                    giverName = data.participants[idx].name;
+                    slotNumber = idx + 1;
+                    const updated = [...data.participants];
+                    updated[idx] = {
+                        ...updated[idx],
+                        hasPicked: true,
+                        pin: pendingPinForRip,
+                        pickedAt: Date.now()
+                    };
+                    transaction.update(eventDocRef, { participants: updated });
+                });
+            } catch (err) {
+                console.error('Rip transaction error:', err);
+                showToast(err.message === 'ALREADY_PICKED' ? 'THIS PACK WAS ALREADY OPENED.' : 'FAILED TO RECORD DRAW. TRY AGAIN.', 'error');
+                closeArena();
+                return;
+            }
+
+            setTimeout(() => {
+                boosterEl.classList.add('pack-exit');
+            }, 220);
+
+            setTimeout(() => {
+                document.getElementById('stage-booster').classList.add('hidden');
+                populateCard(assignedName, giverName, slotNumber);
+                document.getElementById('arena-stage-label').textContent = `FORMOSA ARCHIVE // NO. ${padTwo(slotNumber)}`;
+
+                const stageCard = document.getElementById('stage-card');
+                const pivot = document.getElementById('card-pivot');
+                document.getElementById('card-flipper').classList.remove('is-flipped');
+
+                stageCard.classList.remove('hidden');
+                pivot.classList.remove('card-emerge');
+                void pivot.offsetWidth;
+                pivot.classList.add('card-emerge');
+
+                playHarmonicRevealChord();
+
+                document.getElementById('btn-flip-card').classList.remove('hidden');
+                document.getElementById('btn-arena-done').classList.remove('hidden');
+                document.getElementById('btn-arena-close').classList.remove('hidden');
+            }, 640);
+        }
+
+        // ---------------------------------------------------------
+        // 9. 3D Collectible Card Interactive Tilt & Flip
+        // ---------------------------------------------------------
+        const cardPivot = document.getElementById('card-pivot');
+        let isDraggingCard = false;
+
+        function applyCardTilt(clientX, clientY) {
+            const rect = cardPivot.getBoundingClientRect();
+            const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+            const rotY = (x - 0.5) * 32;
+            const rotX = (0.5 - y) * 28;
+            cardPivot.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+            cardPivot.style.setProperty('--cx', `${x * 100}%`);
+            cardPivot.style.setProperty('--cy', `${y * 100}%`);
+        }
+
+        cardPivot.addEventListener('pointerdown', (e) => {
+            isDraggingCard = true;
+            cardPivot.setPointerCapture(e.pointerId);
+            cardPivot.classList.remove('card-emerge');
+            applyCardTilt(e.clientX, e.clientY);
+        });
+
+        cardPivot.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'mouse' || isDraggingCard) {
+                cardPivot.classList.remove('card-emerge');
+                applyCardTilt(e.clientX, e.clientY);
+            }
+        });
+
+        cardPivot.addEventListener('pointerup', () => {
+            isDraggingCard = false;
+            cardPivot.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        });
+
+        cardPivot.addEventListener('pointerleave', () => {
+            if (!isDraggingCard) {
+                cardPivot.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            }
+        });
+
+        window.toggleCardFlip = function() {
+            document.getElementById('card-flipper').classList.toggle('is-flipped');
+            playCardSlideSound();
+        };
+
+        // ---------------------------------------------------------
+        // 10. Spoiler-Free Host Admin Panel
+        // ---------------------------------------------------------
+        window.openAdminModal = function() {
+            document.getElementById('admin-pin-input').value = '';
+            toggleResetConfirm(false);
+            if (isAdminUnlocked) {
+                document.getElementById('admin-login-view').classList.add('hidden');
+                document.getElementById('admin-dashboard-view').classList.remove('hidden');
+                renderAdminChecklist(currentEventData?.participants || []);
+            } else {
+                document.getElementById('admin-login-view').classList.remove('hidden');
+                document.getElementById('admin-dashboard-view').classList.add('hidden');
+            }
+            document.getElementById('modal-admin').classList.remove('hidden');
+        };
+
+        window.unlockAdminPanel = function() {
+            if (!currentEventData) return;
+            const entered = document.getElementById('admin-pin-input').value.trim();
+            if (entered === currentEventData.hostPin) {
+                isAdminUnlocked = true;
+                document.getElementById('admin-login-view').classList.add('hidden');
+                document.getElementById('admin-dashboard-view').classList.remove('hidden');
+                renderAdminChecklist(currentEventData.participants || []);
+            } else {
+                showToast('INCORRECT HOST ADMIN PIN.', 'error');
+            }
+        };
+
+        function renderAdminChecklist(participants) {
+            const listEl = document.getElementById('admin-checklist');
+            listEl.innerHTML = participants.map((p, idx) => `
+                <div class="px-3.5 py-2.5 border-b border-sumi flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="font-mono text-xs text-tea">${padTwo(idx + 1)}</span>
+                        <span class="text-sm font-medium text-sumi truncate">${escapeHtml(p.name)}</span>
+                    </div>
+                    <div class="shrink-0">
+                        ${p.hasPicked
+                            ? `<button onclick="resetParticipantPin('${p.id}')" class="ui-btn ui-btn-secondary font-mono text-[11px] uppercase px-2.5 py-1">[RESET PIN]</button>`
+                            : `<span class="font-mono text-[11px] uppercase text-cinnabar">[封 SEALED]</span>`
+                        }
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.resetParticipantPin = async function(participantId) {
+            if (!currentUser || !currentEventData) return;
+            try {
+                await runTransaction(db, async (transaction) => {
+                    const snap = await transaction.get(eventDocRef);
+                    if (!snap.exists()) return;
+                    const data = snap.data();
+                    const updated = data.participants.map(p =>
+                        p.id === participantId ? { ...p, pin: null } : p
+                    );
+                    transaction.update(eventDocRef, { participants: updated });
+                });
+                showToast('PIN CLEARED. PARTICIPANT MAY SET A NEW PIN.', 'success');
+            } catch {
+                showToast('FAILED TO RESET PIN.', 'error');
+            }
+        };
+
+        window.copyShareLink = function() {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('ROSTER URL COPIED.', 'success');
+            } catch {
+                showToast('COPY FAILED. COPY URL FROM BROWSER BAR.', 'error');
+            }
+            document.body.removeChild(tempInput);
+        };
+
+        window.toggleResetConfirm = function(show) {
+            document.getElementById('reset-confirm-box').classList.toggle('hidden', !show);
+            document.getElementById('btn-show-reset-confirm').classList.toggle('hidden', show);
+        };
+
+        window.executeResetEvent = async function() {
+            if (!currentUser || !currentEventData) return;
+            setupParticipants = currentEventData.participants.map(p => p.name);
+            document.getElementById('setup-title').value = currentEventData.title || 'Winter Exchange 2026';
+            document.getElementById('setup-budget').value = currentEventData.budget || '';
+            document.getElementById('setup-date').value = currentEventData.exchangeDate || '';
+            document.getElementById('setup-host-pin').value = currentEventData.hostPin || '';
+            renderSetupParticipants();
+
+            try {
+                await deleteDoc(eventDocRef);
+                isAdminUnlocked = false;
+                closeModal('modal-admin');
+                showToast('EVENT RESET. READY TO RESHUFFLE.', 'info');
+            } catch {
+                showToast('FAILED TO RESET EVENT.', 'error');
+            }
+        };
+
+        // ---------------------------------------------------------
+        // 11. Utilities & Bootstrap
+        // ---------------------------------------------------------
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDate(dateStr) {
+            try {
+                const [y, m, d] = dateStr.split('-').map(Number);
+                return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+            } catch {
+                return dateStr;
+            }
+        }
+
+        async function bootstrap() {
+            if (!firebaseConfig) {
+                document.getElementById('error-message').textContent = 'Database configuration is missing in this environment.';
+                showView('view-error');
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                eventDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'events', 'default');
+
+                onSnapshot(eventDocRef, (snapshot) => {
+                    if (snapshot.exists()) {
+                        currentEventData = snapshot.data();
+                        renderMainView(currentEventData);
+                        showView('view-main');
+                    } else {
+                        currentEventData = null;
+                        showView('view-setup');
+                    }
+                }, (error) => {
+                    console.error('Snapshot error:', error);
+                    document.getElementById('error-message').textContent = 'Unable to sync live roster. Reload the page to retry.';
+                    showView('view-error');
+                });
+            } catch (err) {
+                console.error('Bootstrap error:', err);
+                document.getElementById('error-message').textContent = 'Could not connect to the shared backend. Reload to retry.';
+                showView('view-error');
+            }
+        }
+
+        bootstrap();
     </script>
-
 </body>
 </html>
-
