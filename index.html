@@ -1738,6 +1738,16 @@
                 <div class="h-2.5 flex-1 border border-sumi ${p.hasPicked ? 'bg-jade' : 'bg-xuan'}"></div>
             `).join('');
 
+            // Check strict one-pick-per-device lock
+            const claimedParticipant = getDeviceClaimedParticipant(data);
+            const lockBanner = document.getElementById('device-lock-banner');
+            if (claimedParticipant) {
+                document.getElementById('device-lock-owner').textContent = claimedParticipant.name;
+                lockBanner.classList.remove('hidden');
+            } else {
+                lockBanner.classList.add('hidden');
+            }
+
             // Strict one-pick-per-device lock status
             const claimedByThisDevice = getDeviceClaimedParticipant(data);
             const lockBanner = document.getElementById('device-lock-banner');
