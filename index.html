@@ -1122,17 +1122,15 @@
         // Replace `null` below with your Firebase Web App config object.
         // Leave as `null` when running inside the preview environment.
         // ---------------------------------------------------------
-        const MANUAL_FIREBASE_CONFIG = null;
-        /*
         const MANUAL_FIREBASE_CONFIG = {
-            apiKey: "YOUR_API_KEY",
-            authDomain: "YOUR_PROJECT.firebaseapp.com",
-            projectId: "YOUR_PROJECT_ID",
-            storageBucket: "YOUR_PROJECT.firebasestorage.app",
-            messagingSenderId: "YOUR_SENDER_ID",
-            appId: "YOUR_APP_ID"
+            apiKey: "AIzaSyB4x5lnMP5-Qp00XVk6rgJ0Nr2GCYyquqU",
+            authDomain: "ronde-des-lutins-taiwan.firebaseapp.com",
+            projectId: "ronde-des-lutins-taiwan",
+            storageBucket: "ronde-des-lutins-taiwan.firebasestorage.app",
+            messagingSenderId: "808178839045",
+            appId: "1:808178839045:web:741f4770e92119d4f2366c",
+            measurementId: "G-4LN16CEBT3"
         };
-        */
         const MANUAL_APP_ID = 'secret-santa-formosa-2026';
 
         // ---------------------------------------------------------
@@ -1737,16 +1735,6 @@
             segContainer.innerHTML = participants.map(p => `
                 <div class="h-2.5 flex-1 border border-sumi ${p.hasPicked ? 'bg-jade' : 'bg-xuan'}"></div>
             `).join('');
-
-            // Check strict one-pick-per-device lock
-            const claimedParticipant = getDeviceClaimedParticipant(data);
-            const lockBanner = document.getElementById('device-lock-banner');
-            if (claimedParticipant) {
-                document.getElementById('device-lock-owner').textContent = claimedParticipant.name;
-                lockBanner.classList.remove('hidden');
-            } else {
-                lockBanner.classList.add('hidden');
-            }
 
             // Strict one-pick-per-device lock status
             const claimedByThisDevice = getDeviceClaimedParticipant(data);
@@ -2946,7 +2934,7 @@
                 auth = getAuth(app);
                 db = getFirestore(app);
 
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                if (!MANUAL_FIREBASE_CONFIG && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     const cred = await signInWithCustomToken(auth, __initial_auth_token);
                     currentUser = cred.user;
                 } else {
@@ -2967,12 +2955,12 @@
                     }
                 }, (error) => {
                     console.error('Snapshot error:', error);
-                    document.getElementById('error-message').textContent = 'Unable to sync live roster. Reload the page to retry.';
+                    document.getElementById('error-message').textContent = `Unable to sync live roster (${error.code || error.message}). Check Firestore rules.`;
                     showView('view-error');
                 });
             } catch (err) {
                 console.error('Bootstrap error:', err);
-                document.getElementById('error-message').textContent = 'Could not connect to the shared backend. Reload to retry.';
+                document.getElementById('error-message').textContent = `Could not connect to the shared backend (${err.code || err.message}). Ensure Anonymous Auth is enabled in Firebase.`;
                 showView('view-error');
             }
         }
