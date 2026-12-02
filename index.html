@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SECRET SANTA | 秘密聖誕老人 / FORMOSA EDITION</title>
+    <title>SECRET SANTA | FORMOSA EDITION</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -70,7 +70,7 @@
             text-orientation: upright;
         }
 
-        /* Traditional Chinese Square Seal Stamp (印章) */
+        /* Traditional Chinese Square Seal Stamp (Visual Accent) */
         .seal-stamp {
             display: inline-flex;
             align-items: center;
@@ -214,7 +214,7 @@
         .bonsai-frame {
             width: 100%;
             max-width: 560px;
-            height: 390px;
+            height: 380px;
             position: relative;
             background-color: #EAE1CE;
             border: 2px solid #1C1B18;
@@ -223,7 +223,7 @@
         }
         @media (min-width: 640px) {
             .bonsai-frame {
-                height: 450px;
+                height: 435px;
             }
         }
         #bonsai-canvas-host canvas {
@@ -383,7 +383,7 @@
             color: #1C1B18;
             border: 1px solid #1C1B18;
             padding: 2px 7px;
-            font-family: "IBM Plex Mono", "Noto Serif TC", monospace;
+            font-family: "IBM Plex Mono", monospace;
             font-size: 10px;
             font-weight: 600;
             letter-spacing: 0.06em;
@@ -544,11 +544,8 @@
             <div class="flex items-center gap-3.5">
                 <div class="seal-stamp w-9 h-9 text-sm shrink-0">吉</div>
                 <div>
-                    <div class="flex flex-wrap items-baseline gap-2.5">
-                        <span class="font-serif text-3xl sm:text-4xl tracking-tight text-sumi leading-none">Secret Santa</span>
-                        <span class="font-tc text-xs sm:text-sm font-semibold text-cinnabar tracking-widest">秘密聖誕老人 / 台北特製版</span>
-                    </div>
-                    <p id="header-progress-inline" class="font-mono text-[11px] uppercase tracking-widest text-tea mt-1">FORMOSA ARCHIVE | 2026</p>
+                    <span class="font-serif text-3xl sm:text-4xl tracking-tight text-sumi leading-none block">Secret Santa</span>
+                    <p id="header-progress-inline" class="font-mono text-[11px] uppercase tracking-widest text-tea mt-1">FORMOSA EDITION | 2026</p>
                 </div>
             </div>
 
@@ -568,7 +565,6 @@
             <!-- VIEW 1: Loading State -->
             <section id="view-loading" class="py-24 text-center">
                 <p class="font-mono text-sm uppercase tracking-widest text-sumi">LOADING ROSTER...</p>
-                <p class="font-tc text-xs text-tea mt-2 tracking-widest">正在連線至共享名冊</p>
             </section>
 
             <!-- VIEW 2: Error State -->
@@ -585,9 +581,9 @@
             <section id="view-setup" class="hidden max-w-2xl mx-auto w-full bg-bamboo border-2 border-sumi relative">
                 <div class="border-b-2 border-sumi bg-kraft px-6 py-5 flex items-start justify-between gap-4">
                     <div>
-                        <p class="font-mono text-[11px] uppercase tracking-widest text-cinnabar mb-1">HOST CONFIGURATION | 活動建檔</p>
+                        <p class="font-mono text-[11px] uppercase tracking-widest text-cinnabar mb-1">HOST CONFIGURATION</p>
                         <h1 class="font-serif text-3xl sm:text-4xl text-sumi leading-tight">Initialize Secret Santa Edition</h1>
-                        <p class="text-sm text-tea mt-1">Register participants once. Pairings are mathematically deranged so no one draws themselves or duplicates a recipient.</p>
+                        <p class="text-sm text-tea mt-1">Register participants once. Pairings are shuffled so no one draws themselves and no two people draw the same person.</p>
                     </div>
                     <div class="seal-stamp w-10 h-10 text-base shrink-0 hidden sm:flex">封</div>
                 </div>
@@ -641,7 +637,7 @@
                     </div>
 
                     <button type="submit" id="btn-create-event" class="w-full ui-btn ui-btn-primary font-mono text-xs uppercase tracking-widest py-3.5 px-6">
-                        [SEAL HONGBAO PACKS AND LAUNCH ROSTER]
+                        [SEAL PACKS AND LAUNCH ROSTER]
                     </button>
                 </form>
             </section>
@@ -660,7 +656,7 @@
 
                     <div class="p-6 sm:p-8 flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-sumi">
                         <div class="pl-2 sm:pl-4">
-                            <p class="font-mono text-[11px] uppercase tracking-widest text-cinnabar mb-1">LIVE SHARED ROSTER | 開運交換禮名冊</p>
+                            <p class="font-mono text-[11px] uppercase tracking-widest text-cinnabar mb-1">LIVE GIFT EXCHANGE</p>
                             <h1 id="display-title" class="font-serif text-4xl sm:text-5xl text-sumi leading-none">Secret Santa</h1>
                             <div id="display-meta" class="flex flex-wrap items-center gap-4 mt-3 font-mono text-xs text-tea">
                                 <!-- Budget and Date injected here -->
@@ -668,7 +664,7 @@
                         </div>
 
                         <div class="md:text-right pr-2 sm:pr-4">
-                            <p class="font-mono text-xs uppercase tracking-widest text-tea">EDITION PROGRESS</p>
+                            <p class="font-mono text-xs uppercase tracking-widest text-tea">DRAW PROGRESS</p>
                             <p id="progress-text" class="font-mono text-lg font-semibold text-sumi mt-0.5">0 / 0 PACKS OPENED</p>
                         </div>
                     </div>
@@ -679,17 +675,19 @@
                     </div>
                 </div>
 
-                <!-- Roster Instructions -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-sumi pb-2">
-                    <h2 class="font-mono text-xs uppercase tracking-widest text-sumi">SELECT YOUR NAME FROM THE ROSTER | 點選姓名抽籤</h2>
-                    <p class="font-mono text-[11px] text-tea">[封 SEALED]: OPEN PACK ONCE | [開 OPENED]: INSPECT CARD WITH PIN</p>
+                <!-- Clear Step 1 Instructions -->
+                <div class="border-2 border-sumi bg-bamboo px-5 py-4">
+                    <p class="font-mono text-xs uppercase tracking-widest text-cinnabar font-semibold mb-1">STEP 1: WHO ARE YOU?</p>
+                    <p class="text-sm sm:text-base text-sumi">
+                        Find and click <strong>your own name</strong> in the list below to pick your Secret Santa match. You can only draw once. If you already opened your pack, click your name again to view your card.
+                    </p>
                 </div>
 
                 <!-- Device Lock Archival Banner (Shown once this browser has claimed a pack) -->
                 <div id="device-lock-banner" class="hidden border-2 border-sumi bg-kraft px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <p class="font-mono text-xs text-sumi leading-relaxed">
-                        <span class="inline-block bg-jade text-xuan border border-sumi px-2 py-0.5 mr-2 font-semibold">[已領取 / DEVICE LOCKED]</span>
-                        This browser is bound to <strong id="device-lock-owner" class="text-cinnabar uppercase"></strong>. You can only inspect your own card and cannot draw for another person.
+                        <span class="inline-block bg-jade text-xuan border border-sumi px-2 py-0.5 mr-2 font-semibold">[DEVICE LOCKED]</span>
+                        This browser is locked to <strong id="device-lock-owner" class="text-cinnabar uppercase"></strong>. You can only view your own card and cannot draw for another person.
                     </p>
                 </div>
 
@@ -697,8 +695,8 @@
                 <div class="border-2 border-sumi border-b-0 bg-xuan">
                     <div class="grid grid-cols-12 px-4 py-2.5 bg-kraft border-b border-sumi font-mono text-[11px] uppercase tracking-wider text-sumi">
                         <div class="col-span-2 sm:col-span-2">NO.</div>
-                        <div class="col-span-6 sm:col-span-7">PARTICIPANT / 參與者</div>
-                        <div class="col-span-4 sm:col-span-3 text-right">STAMP / 狀態</div>
+                        <div class="col-span-6 sm:col-span-7">CLICK YOUR OWN NAME</div>
+                        <div class="col-span-4 sm:col-span-3 text-right">STATUS</div>
                     </div>
                     <div id="participants-list">
                         <!-- Roster rows injected here -->
@@ -710,8 +708,8 @@
 
         <!-- Footer -->
         <footer class="w-full border-t-2 border-sumi bg-bamboo px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-tea">
-            <span>FORMOSA ARCHIVAL EDITION | DERANGEMENT VERIFIED</span>
-            <span>秘密聖誕老人 / ONE PACK PER PARTICIPANT</span>
+            <span>FORMOSA EDITION | SECRET SANTA</span>
+            <span>ONE DRAW PER PARTICIPANT</span>
         </footer>
     </div>
 
@@ -721,20 +719,26 @@
     <div id="modal-create-pin" class="hidden fixed inset-0 z-40 bg-sumi/75 flex items-center justify-center p-4">
         <div class="bg-xuan border-2 border-sumi max-w-md w-full">
             <div class="px-5 py-3.5 bg-kraft border-b border-sumi flex items-center justify-between">
-                <span class="font-mono text-xs uppercase tracking-widest text-sumi">SEAL PERSONAL PIN | 設定密碼</span>
+                <span class="font-mono text-xs uppercase tracking-widest text-sumi">CREATE YOUR PRIVATE PIN</span>
                 <button onclick="closeModal('modal-create-pin')" class="ui-btn ui-btn-secondary font-mono text-xs px-2.5 py-1">[CLOSE]</button>
             </div>
             <div class="p-6">
-                <p class="font-mono text-xs uppercase tracking-wider text-cinnabar mb-1">UNOPENED HONGBAO PACK | 未拆封包</p>
-                <h3 class="font-serif text-3xl text-sumi mb-2"><span id="pick-name-confirm"></span></h3>
-                <p class="text-sm text-tea mb-5">Set a 4-digit PIN before opening your pack. Once torn open, your assignment is locked permanently. You will use this PIN if you need to inspect your card again.</p>
+                <p class="font-mono text-xs uppercase tracking-wider text-cinnabar mb-1">DRAWING AS</p>
+                <h3 class="font-serif text-3xl text-sumi mb-3"><span id="pick-name-confirm"></span></h3>
 
-                <label for="pick-pin-input" class="block font-mono text-xs uppercase tracking-wider text-sumi mb-2">4-Digit PIN</label>
+                <div class="bg-bamboo border border-sumi p-3.5 mb-5 text-xs sm:text-sm text-sumi space-y-1.5">
+                    <p class="font-mono text-[11px] uppercase tracking-wider text-cinnabar font-semibold">WHY CREATE A 4-DIGIT PIN?</p>
+                    <p class="text-tea leading-relaxed">
+                        You can only draw once, and your Secret Santa match stays private. Choose a 4-digit PIN you will remember so only you can come back and check who you got later if you forget.
+                    </p>
+                </div>
+
+                <label for="pick-pin-input" class="block font-mono text-xs uppercase tracking-wider text-sumi mb-2">Choose a 4-Digit PIN</label>
                 <input type="password" id="pick-pin-input" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="0000"
                     class="ui-input w-full text-center font-mono text-2xl tracking-[0.5em] py-3 mb-5">
 
                 <button onclick="enterPackArena()" class="w-full ui-btn ui-btn-primary font-mono text-xs uppercase tracking-widest py-3.5">
-                    [PROCEED TO BONSAI TREE]
+                    [SAVE PIN AND GO TO BONSAI TREE]
                 </button>
             </div>
         </div>
@@ -746,24 +750,24 @@
     <div id="modal-verify-pin" class="hidden fixed inset-0 z-40 bg-sumi/75 flex items-center justify-center p-4">
         <div class="bg-xuan border-2 border-sumi max-w-md w-full">
             <div class="px-5 py-3.5 bg-kraft border-b border-sumi flex items-center justify-between">
-                <span class="font-mono text-xs uppercase tracking-widest text-sumi">CARD VAULT ACCESS | 檢視卡片</span>
+                <span class="font-mono text-xs uppercase tracking-widest text-sumi">VIEW YOUR CARD</span>
                 <button onclick="closeModal('modal-verify-pin')" class="ui-btn ui-btn-secondary font-mono text-xs px-2.5 py-1">[CLOSE]</button>
             </div>
             <div class="p-6">
-                <p class="font-mono text-xs uppercase tracking-wider text-jade mb-1">PACK ALREADY OPENED | 已拆封</p>
+                <p class="font-mono text-xs uppercase tracking-wider text-jade mb-1">ALREADY DRAWN</p>
                 <h3 class="font-serif text-3xl text-sumi mb-2"><span id="already-name"></span></h3>
-                <p class="text-sm text-tea mb-4">You cannot draw again. Enter your 4-digit PIN to inspect your Formosan collectible assignment card.</p>
+                <p class="text-sm text-tea mb-4">You already drew your match and cannot pick again. Enter your 4-digit PIN to see the name of the person you are buying a present for.</p>
 
                 <div id="pin-reset-notice" class="hidden mb-4 p-3 bg-bamboo border border-cinnabar font-mono text-xs text-sumi">
                     HOST RESET YOUR PIN. ENTER A NEW 4-DIGIT PIN BELOW TO SAVE IT AND VIEW YOUR CARD.
                 </div>
 
-                <label for="verify-pin-input" class="block font-mono text-xs uppercase tracking-wider text-sumi mb-2">4-Digit PIN</label>
+                <label for="verify-pin-input" class="block font-mono text-xs uppercase tracking-wider text-sumi mb-2">Enter Your 4-Digit PIN</label>
                 <input type="password" id="verify-pin-input" inputmode="numeric" maxlength="4" placeholder="0000"
                     class="ui-input w-full text-center font-mono text-2xl tracking-[0.5em] py-3 mb-5">
 
                 <button onclick="verifyPinAndInspectCard()" class="w-full ui-btn ui-btn-primary font-mono text-xs uppercase tracking-widest py-3.5">
-                    [INSPECT CARD]
+                    [OPEN MY CARD]
                 </button>
             </div>
         </div>
@@ -779,10 +783,10 @@
             <div class="flex items-center gap-3">
                 <span class="font-mono text-xs uppercase tracking-widest text-sumi font-semibold" id="arena-player-badge">PARTICIPANT</span>
                 <span class="font-mono text-xs text-tea hidden sm:inline">|</span>
-                <span class="font-mono text-xs uppercase tracking-widest text-cinnabar hidden sm:inline" id="arena-stage-label">開運交換禮封包</span>
+                <span class="font-mono text-xs uppercase tracking-widest text-cinnabar hidden sm:inline" id="arena-stage-label">SECRET SANTA DRAW</span>
             </div>
             <button id="btn-arena-close" onclick="closeArena()" class="ui-btn ui-btn-secondary font-mono text-xs uppercase tracking-wider px-3 py-1.5">
-                [RETURN TO ROSTER]
+                [RETURN TO LIST]
             </button>
         </div>
 
@@ -791,9 +795,12 @@
 
             <!-- STAGE 0: 3D Formosan Bonsai Booster Selection -->
             <div id="stage-bonsai" class="hidden w-full flex flex-col items-center">
-                <p class="font-mono text-xs uppercase tracking-widest text-sumi mb-4 border border-sumi bg-xuan px-4 py-2 text-center">
-                    PICK A HANGING BOOSTER FROM THE BONSAI | 挑選樹上封包
-                </p>
+                <div class="w-full max-w-[560px] mb-4 border border-sumi bg-xuan px-4 py-3 text-center">
+                    <p class="font-mono text-xs uppercase tracking-widest text-cinnabar font-semibold">STEP 2: CHOOSE A BOOSTER FROM THE TREE</p>
+                    <p class="text-xs sm:text-sm text-sumi mt-1">
+                        Pick any booster pack hanging in the bonsai branches to obtain a random name from the group.
+                    </p>
+                </div>
 
                 <div class="bonsai-frame">
                     <!-- Flat 1px Brass Corner Marks -->
@@ -815,22 +822,25 @@
 
                     <!-- Fallback Grid (Only if WebGL is unavailable) -->
                     <div id="bonsai-fallback" class="hidden absolute inset-0 bg-bamboo p-6 flex flex-col items-center justify-center gap-4">
-                        <p class="font-mono text-xs uppercase tracking-widest text-sumi">SELECT YOUR BOOSTER EDITION</p>
+                        <p class="font-mono text-xs uppercase tracking-widest text-sumi">CHOOSE A BOOSTER PACK</p>
                         <div id="bonsai-fallback-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full max-w-md"></div>
                     </div>
                 </div>
 
                 <div class="w-full max-w-[560px] mt-3 px-1 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-tea">
-                    <span>DRAG TO ROTATE BONSAI | TAP ANY PACK</span>
-                    <span id="bonsai-hover-label" class="text-sumi font-semibold">6 EDITIONS HANGING</span>
+                    <span>DRAG TO ROTATE TREE | TAP ANY PACK</span>
+                    <span id="bonsai-hover-label" class="text-sumi font-semibold">6 PACKS HANGING</span>
                 </div>
             </div>
 
             <!-- STAGE A: 3D Taiwanese Cinnabar & Brass Foil Booster Pack -->
             <div id="stage-booster" class="hidden flex flex-col items-center">
-                <p class="font-mono text-xs uppercase tracking-widest text-sumi mb-5 border border-sumi bg-xuan px-4 py-2">
-                    DRAG ACROSS TOP SEAM TO TEAR OPEN | 橫向滑動撕開
-                </p>
+                <div class="w-full max-w-md mb-5 border border-sumi bg-xuan px-4 py-3 text-center">
+                    <p class="font-mono text-xs uppercase tracking-widest text-cinnabar font-semibold">STEP 3: OPEN YOUR BOOSTER PACK</p>
+                    <p class="text-xs sm:text-sm text-sumi mt-1">
+                        Inside this booster is the name of the person you will buy a present for. Slide across the top seam from left to right to tear it open.
+                    </p>
+                </div>
 
                 <div id="booster-3d" class="booster-3d">
                     <!-- Left and Right 3D Depth Planes -->
@@ -840,7 +850,7 @@
                     <!-- Back Face -->
                     <div class="pack-face pack-back flex items-center justify-center p-6">
                         <div class="w-full h-full border border-brass flex items-center justify-center">
-                            <span class="font-tc text-sm tracking-widest text-champagne">開運交換禮封包</span>
+                            <span class="font-mono text-xs tracking-widest text-champagne uppercase">SECRET SANTA PACK</span>
                         </div>
                     </div>
 
@@ -850,7 +860,7 @@
                         <div id="tear-seam-zone" class="tear-seam-zone" title="Drag left to right across top seam">
                             <div class="tear-track">
                                 <div id="tear-fill" class="tear-fill"></div>
-                                <div id="pull-tab" class="pull-tab">[PULL / 撕開]</div>
+                                <div id="pull-tab" class="pull-tab">[PULL]</div>
                             </div>
                         </div>
 
@@ -859,41 +869,37 @@
                             <div class="crimp-band w-full h-4"></div>
                             <div class="h-8 px-3 flex items-center justify-between font-mono text-[10px] tracking-widest text-champagne">
                                 <span>CUT LINE</span>
-                                <span>台北限定</span>
+                                <span>SLIDE TO OPEN</span>
                             </div>
                         </div>
 
-                        <!-- Main Sleeve Body (Deep Cinnabar Red #9A2820) -->
+                        <!-- Main Sleeve Body -->
                         <div class="pack-body">
                             <div class="pack-sheen"></div>
 
-                            <!-- Double 1px Antique Gold Framing + Vertical TC Lettering -->
+                            <!-- Double 1px Antique Gold Framing + Minimal Taiwanese Art Motif -->
                             <div class="relative z-10 flex-1 p-3.5 flex flex-col justify-between pointer-events-none">
                                 <div class="border border-brass p-1 flex-1 flex flex-col">
                                     <div class="border border-champagne/70 p-3 flex-1 flex flex-col justify-between relative">
                                         <!-- Top Row -->
                                         <div class="flex items-center justify-between border-b border-brass/70 pb-2 font-mono text-[10px] tracking-widest text-champagne">
-                                            <span>FORMOSA ARCHIVE</span>
+                                            <span>FORMOSA EDITION</span>
                                             <span id="pack-slot-label">NO. 01</span>
                                         </div>
 
-                                        <!-- Center Vertical Traditional Chinese Typography + Square Seal -->
-                                        <div class="my-auto flex items-center justify-center gap-5 py-3">
-                                            <div class="vertical-tc font-tc text-2xl sm:text-3xl font-bold tracking-[0.28em] text-xuan leading-none">
-                                                秘密禮物
-                                            </div>
-                                            <div class="flex flex-col items-center gap-3">
-                                                <div class="seal-stamp-filled w-10 h-10 text-lg">封</div>
-                                                <div id="pack-edition-tc" class="vertical-tc font-tc text-xs tracking-[0.3em] text-champagne">
-                                                    限定封包
-                                                </div>
+                                        <!-- Center Minimal Emblem + Square Seal -->
+                                        <div class="my-auto flex flex-col items-center justify-center gap-3 py-3 text-center">
+                                            <div class="seal-stamp-filled w-12 h-12 text-xl">封</div>
+                                            <div class="font-serif text-3xl text-xuan leading-none">Secret Santa</div>
+                                            <div id="pack-edition-label" class="font-mono text-[10px] uppercase tracking-[0.22em] text-champagne">
+                                                CINNABAR EDITION
                                             </div>
                                         </div>
 
                                         <!-- Bottom Stamped Player Name -->
                                         <div class="border-t border-brass/70 pt-2 flex items-center justify-between font-mono text-[10px] tracking-wider text-champagne">
-                                            <span class="uppercase">HOLDER</span>
-                                            <span id="pack-holder-name" class="text-xuan font-semibold truncate max-w-[140px]">PARTICIPANT</span>
+                                            <span class="uppercase">FOR</span>
+                                            <span id="pack-holder-name" class="text-xuan font-semibold truncate max-w-[150px]">PARTICIPANT</span>
                                         </div>
                                     </div>
                                 </div>
@@ -908,6 +914,10 @@
 
             <!-- STAGE B: 3D Formosan Collectible Card Inspector -->
             <div id="stage-card" class="hidden flex flex-col items-center">
+                <p class="font-mono text-xs uppercase tracking-widest text-sumi mb-4 border border-sumi bg-xuan px-4 py-2 text-center">
+                    THIS IS THE PERSON YOU WILL BUY A PRESENT FOR
+                </p>
+
                 <div class="card-scene">
                     <div id="card-pivot" class="card-pivot">
                         <div id="card-flipper" class="card-flipper">
@@ -932,8 +942,8 @@
 
                                         <!-- Top Metadata Line -->
                                         <div class="flex items-center justify-between border-b card-divider pb-2 pt-1 px-2 font-mono text-[10px] tracking-widest card-accent-text">
-                                            <span id="card-serial">FORMOSA ARCHIVE // NO. 01</span>
-                                            <span id="card-chop-stamp" class="seal-stamp-filled px-1.5 py-0.5 text-[10px]">大吉</span>
+                                            <span id="card-serial">FORMOSA // NO. 01</span>
+                                            <span id="card-chop-stamp" class="seal-stamp-filled px-1.5 py-0.5 text-[10px]">吉</span>
                                         </div>
 
                                         <!-- Center Portrait & Recipient Display -->
@@ -946,7 +956,7 @@
                                                 </div>
                                             </div>
 
-                                            <p class="font-mono text-[9px] uppercase tracking-[0.22em] card-accent-text mb-1">ASSIGNED RECIPIENT | 贈禮對象</p>
+                                            <p class="font-mono text-[9px] uppercase tracking-[0.2em] card-accent-text mb-1">BUY A PRESENT FOR</p>
                                             <div id="card-target-name" class="font-serif text-3xl sm:text-4xl card-main-text leading-tight break-words max-w-full">
                                                 Recipient
                                             </div>
@@ -957,7 +967,7 @@
                                         <div class="border-t card-divider pt-2 pb-1 px-2 space-y-1 font-mono text-[10px] tracking-wider card-accent-text">
                                             <div class="flex items-center justify-between">
                                                 <span class="card-muted-text">EDITION</span>
-                                                <span id="card-edition-val" class="card-main-text truncate max-w-[160px]">CYPRESS / 檜木青</span>
+                                                <span id="card-edition-val" class="card-main-text truncate max-w-[160px]">CYPRESS</span>
                                             </div>
                                             <div class="flex items-center justify-between">
                                                 <span class="card-muted-text">EVENT</span>
@@ -980,14 +990,14 @@
                                 </div>
                             </div>
 
-                            <!-- BACK OF CARD: Deep Cinnabar Red + Taiwanese Iron-Window-Grille (鐵窗花) -->
+                            <!-- BACK OF CARD: Deep Cinnabar Red + Taiwanese Iron-Window-Grille Pattern -->
                             <div class="card-surface card-back">
                                 <div class="card-sheen"></div>
                                 <div class="w-full h-full border border-brass p-1 relative z-10">
                                     <div class="w-full h-full border border-champagne/75 p-3 flex flex-col justify-between items-center relative">
                                         <div class="w-full flex items-center justify-between font-mono text-[10px] tracking-widest text-champagne">
                                             <span>FORMOSA</span>
-                                            <span>鐵窗花紋</span>
+                                            <span>2026</span>
                                         </div>
 
                                         <!-- Flat 1px Antique Gold Tiechuanghua SVG Pattern + Central Brass Seal -->
@@ -1005,14 +1015,13 @@
                                                 <rect x="50" y="76" width="68" height="68" stroke="#A88438" stroke-width="1"/>
                                             </svg>
                                             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                                <span class="font-tc text-lg font-bold tracking-[0.25em] text-champagne leading-tight">秘密</span>
-                                                <span class="font-tc text-lg font-bold tracking-[0.25em] text-champagne leading-tight">聖誕</span>
+                                                <span class="font-tc text-xl font-bold text-champagne leading-none">吉</span>
                                             </div>
                                         </div>
 
                                         <div class="w-full flex items-center justify-between font-mono text-[10px] tracking-widest text-champagne">
                                             <span>CONFIDENTIAL</span>
-                                            <span>限定版</span>
+                                            <span>EDITION</span>
                                         </div>
                                     </div>
                                 </div>
@@ -1021,7 +1030,7 @@
                     </div>
                 </div>
 
-                <p class="font-mono text-[11px] uppercase tracking-wider text-tea mt-5">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-tea mt-4">
                     MOVE POINTER OR DRAG CARD TO TILT IN 3D
                 </p>
             </div>
@@ -1030,10 +1039,10 @@
         <!-- Arena Bottom Controls -->
         <div class="w-full shrink-0 border-t-2 border-sumi bg-xuan px-4 sm:px-6 py-3.5 flex items-center justify-center gap-3">
             <button id="btn-flip-card" onclick="toggleCardFlip()" class="hidden ui-btn ui-btn-secondary font-mono text-xs uppercase tracking-widest px-5 py-2.5">
-                [FLIP CARD / 翻面]
+                [FLIP CARD]
             </button>
             <button id="btn-arena-done" onclick="closeArena()" class="hidden ui-btn ui-btn-primary font-mono text-xs uppercase tracking-widest px-6 py-2.5">
-                [RETURN TO ROSTER]
+                [RETURN TO LIST]
             </button>
         </div>
     </div>
@@ -1044,7 +1053,7 @@
     <div id="modal-admin" class="hidden fixed inset-0 z-40 bg-sumi/75 flex items-center justify-center p-4">
         <div class="bg-xuan border-2 border-sumi max-w-lg w-full max-h-[90vh] flex flex-col">
             <div class="px-5 py-3.5 bg-kraft border-b border-sumi flex items-center justify-between">
-                <span class="font-mono text-xs uppercase tracking-widest text-sumi">HOST ADMIN PANEL | 主辦管理</span>
+                <span class="font-mono text-xs uppercase tracking-widest text-sumi">HOST ADMIN PANEL</span>
                 <button onclick="closeModal('modal-admin')" class="ui-btn ui-btn-secondary font-mono text-xs px-2.5 py-1">[CLOSE]</button>
             </div>
 
@@ -1118,9 +1127,6 @@
 
         // ---------------------------------------------------------
         // 0. SELF-HOSTING FIREBASE CONFIGURATION
-        // To publish on Netlify, GitHub Pages, or Google Sites:
-        // Replace `null` below with your Firebase Web App config object.
-        // Leave as `null` when running inside the preview environment.
         // ---------------------------------------------------------
         const MANUAL_FIREBASE_CONFIG = {
             apiKey: "AIzaSyB4x5lnMP5-Qp00XVk6rgJ0Nr2GCYyquqU",
@@ -1174,12 +1180,12 @@
 
         // 6 Heritage Taiwanese Booster Ornament Colors for the 3D Bonsai Tree
         const BONSAI_PACK_COLORS = [
-            { key: 'cinnabar', label: 'CINNABAR / 硃砂封包', tcShort: '硃砂封包', bg: '#9A2820', side: '#7A1E18', hex: 0x9A2820 },
-            { key: 'cypress',  label: 'CYPRESS / 檜木封包',  tcShort: '檜木封包', bg: '#1F4435', side: '#153025', hex: 0x1F4435 },
-            { key: 'indigo',   label: 'INDIGO / 藍染封包',   tcShort: '藍染封包', bg: '#1C2E40', side: '#121F2B', hex: 0x1C2E40 },
-            { key: 'oolong',   label: 'OOLONG / 烏龍封包',   tcShort: '烏龍封包', bg: '#4A3022', side: '#332016', hex: 0x4A3022 },
-            { key: 'brass',    label: 'BRASS / 古銅封包',    tcShort: '古銅封包', bg: '#8C6B28', side: '#6B511D', hex: 0x8C6B28 },
-            { key: 'sumi',     label: 'SUMI / 松煙封包',     tcShort: '松煙封包', bg: '#262420', side: '#181714', hex: 0x262420 }
+            { key: 'cinnabar', label: 'CINNABAR EDITION', bg: '#9A2820', side: '#7A1E18', hex: 0x9A2820 },
+            { key: 'cypress',  label: 'CYPRESS EDITION',  bg: '#1F4435', side: '#153025', hex: 0x1F4435 },
+            { key: 'indigo',   label: 'INDIGO EDITION',   bg: '#1C2E40', side: '#121F2B', hex: 0x1C2E40 },
+            { key: 'oolong',   label: 'OOLONG EDITION',   bg: '#4A3022', side: '#332016', hex: 0x4A3022 },
+            { key: 'brass',    label: 'BRASS EDITION',    bg: '#8C6B28', side: '#6B511D', hex: 0x8C6B28 },
+            { key: 'sumi',     label: 'SUMI EDITION',     bg: '#262420', side: '#181714', hex: 0x262420 }
         ];
 
         // ---------------------------------------------------------
@@ -1188,9 +1194,9 @@
         const CARD_THEMES = {
             cypress: {
                 key: 'cypress',
-                label: 'CYPRESS / 檜木青',
-                shortLabel: '檜木青',
-                chop: '大吉',
+                label: 'CYPRESS',
+                shortLabel: 'CYPRESS',
+                chop: '吉',
                 bg: '#1A362B',
                 photoBg: '#12271F',
                 border: '#A88438',
@@ -1201,9 +1207,9 @@
             },
             cinnabar: {
                 key: 'cinnabar',
-                label: 'CINNABAR / 硃砂紅',
-                shortLabel: '硃砂紅',
-                chop: '鴻運',
+                label: 'CINNABAR',
+                shortLabel: 'CINNABAR',
+                chop: '福',
                 bg: '#7E2019',
                 photoBg: '#631712',
                 border: '#B99342',
@@ -1214,9 +1220,9 @@
             },
             indigo: {
                 key: 'indigo',
-                label: 'INDIGO / 藍染青',
-                shortLabel: '藍染青',
-                chop: '藍印',
+                label: 'INDIGO',
+                shortLabel: 'INDIGO',
+                chop: '藍',
                 bg: '#1C2E40',
                 photoBg: '#13202E',
                 border: '#A88438',
@@ -1227,9 +1233,9 @@
             },
             oolong: {
                 key: 'oolong',
-                label: 'OOLONG / 烏龍褐',
-                shortLabel: '烏龍褐',
-                chop: '茗香',
+                label: 'OOLONG',
+                shortLabel: 'OOLONG',
+                chop: '茶',
                 bg: '#3B281E',
                 photoBg: '#2B1C14',
                 border: '#B58E44',
@@ -1240,9 +1246,9 @@
             },
             sumi: {
                 key: 'sumi',
-                label: 'SUMI / 松煙墨',
-                shortLabel: '松煙墨',
-                chop: '墨韻',
+                label: 'SUMI',
+                shortLabel: 'SUMI',
+                chop: '墨',
                 bg: '#242320',
                 photoBg: '#191816',
                 border: '#A88438',
@@ -1253,9 +1259,9 @@
             },
             xuan: {
                 key: 'xuan',
-                label: 'XUAN / 宣紙白',
-                shortLabel: '宣紙白',
-                chop: '宣印',
+                label: 'XUAN IVORY',
+                shortLabel: 'IVORY',
+                chop: '印',
                 bg: '#EDE4D0',
                 photoBg: '#E1D6BE',
                 border: '#A82E25',
@@ -1673,7 +1679,7 @@
 
             const btn = document.getElementById('btn-create-event');
             btn.disabled = true;
-            btn.textContent = '[SEALING HONGBAO PACKS...]';
+            btn.textContent = '[SEALING PACKS...]';
 
             try {
                 const names = setupParticipants.map(p => p.name);
@@ -1709,7 +1715,7 @@
                 showToast('FAILED TO CREATE EVENT. TRY AGAIN.', 'error');
             } finally {
                 btn.disabled = false;
-                btn.textContent = '[SEAL HONGBAO PACKS AND LAUNCH ROSTER]';
+                btn.textContent = '[SEAL PACKS AND LAUNCH ROSTER]';
             }
         };
 
@@ -1723,7 +1729,7 @@
 
             document.getElementById('display-title').textContent = data.title || 'Secret Santa';
             document.getElementById('progress-text').textContent = `${opened} / ${total} PACKS OPENED`;
-            document.getElementById('header-progress-inline').textContent = `FORMOSA ARCHIVE | ${opened}/${total} OPENED`;
+            document.getElementById('header-progress-inline').textContent = `FORMOSA EDITION | ${opened}/${total} OPENED`;
 
             const metaParts = [];
             if (data.budget) metaParts.push(`<span>BUDGET: <strong class="text-sumi">${escapeHtml(data.budget)}</strong></span>`);
@@ -1754,13 +1760,13 @@
 
                 let badgeHtml = '';
                 if (isOwnDevicePick) {
-                    badgeHtml = `<span class="inline-block font-mono text-[11px] uppercase px-2 py-0.5 bg-jade text-xuan border border-sumi">[YOURS / 本人]</span>`;
+                    badgeHtml = `<span class="inline-block font-mono text-[11px] uppercase px-2 py-0.5 bg-jade text-xuan border border-sumi">[YOURS]</span>`;
                 } else if (isLockedOut) {
-                    badgeHtml = `<span class="inline-block font-mono text-[11px] uppercase px-2 py-0.5 bg-kraft text-tea border border-rule">[LOCKED / 無法代抽]</span>`;
+                    badgeHtml = `<span class="inline-block font-mono text-[11px] uppercase px-2 py-0.5 bg-kraft text-tea border border-rule">[LOCKED]</span>`;
                 } else if (p.hasPicked) {
-                    badgeHtml = `<span class="inline-block font-mono text-[11px] uppercase px-2 py-0.5 bg-bamboo text-jade border border-jade">[開 OPENED]</span>`;
+                    badgeHtml = `<span class="inline-block font-mono text-[11px] uppercase px-2 py-0.5 bg-bamboo text-jade border border-jade">[OPENED]</span>`;
                 } else {
-                    badgeHtml = `<span class="inline-block font-mono text-[11px] uppercase px-2 py-0.5 bg-cinnabar text-xuan border border-sumi">[封 SEALED]</span>`;
+                    badgeHtml = `<span class="inline-block font-mono text-[11px] uppercase px-2 py-0.5 bg-cinnabar text-xuan border border-sumi">[UNOPENED]</span>`;
                 }
 
                 const rowClass = isLockedOut ? 'roster-row-locked' : 'roster-row';
@@ -1939,7 +1945,7 @@
             botCrimp.position.y = -0.34;
             group.add(botCrimp);
 
-            // Front & back subtle brass border plaque + cinnabar seal dot
+            // Front & back subtle brass border plaque + emblem
             const trimMat = new THREE.MeshStandardMaterial({
                 color: 0xDFC88E,
                 roughness: 0.38,
@@ -1984,7 +1990,7 @@
             host.innerHTML = '';
             host.appendChild(renderer.domElement);
 
-            // Warm museum / studio lighting
+            // Warm studio lighting
             const ambient = new THREE.AmbientLight(0xF6EFE0, 0.78);
             scene.add(ambient);
 
@@ -2000,7 +2006,7 @@
             treeGroup.position.set(0, -1.55, 0);
             scene.add(treeGroup);
 
-            // 1. Dark Sumi Wooden Display Stand (花台)
+            // 1. Dark Sumi Wooden Display Stand
             const standMat = new THREE.MeshStandardMaterial({ color: 0x242320, roughness: 0.8, flatShading: true });
             const standTop = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.12, 1.85), standMat);
             standTop.position.y = 0.12;
@@ -2012,7 +2018,7 @@
                 treeGroup.add(foot);
             });
 
-            // 2. Taiwanese Zisha Clay Rectangular Bonsai Pot (紫砂盆)
+            // 2. Zisha Clay Rectangular Bonsai Pot
             const potMat = new THREE.MeshStandardMaterial({ color: 0x5B3728, roughness: 0.72, flatShading: true });
             const potBody = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.54, 1.48), potMat);
             potBody.position.y = 0.45;
@@ -2055,7 +2061,7 @@
             addBranchCurve([[-0.04, 2.48, 0.04], [0.68, 2.75, -0.32], [1.18, 2.95, -0.38]], 0.072, 14);
             addBranchCurve([[0.02, 2.85, 0.02], [-0.25, 3.22, 0.36], [-0.45, 3.42, 0.45]], 0.06, 12);
 
-            // 4. Layered Formosan Cypress Foliage Pads (Faceted Cloud Pads)
+            // 4. Layered Formosan Cypress Foliage Pads
             const foliageShades = [0x1F4435, 0x1A362B, 0x295440];
             const padConfigs = [
                 { pos: [-1.42, 1.98, 0.32], scale: [0.92, 0.34, 0.72], c: 0 },
@@ -2105,7 +2111,6 @@
                 // Miniature 3D booster pack
                 const { group: packMesh, trimMat } = createBoosterOrnamentMesh(colorDef);
                 packMesh.position.y = -cfg.cordLen - 0.34;
-                // Tag all child meshes for raycasting
                 packMesh.traverse(child => {
                     child.userData.ornamentIndex = idx;
                 });
@@ -2190,7 +2195,7 @@
                     if (hitIdx !== -1) {
                         labelEl.textContent = bonsaiState.packOrnaments[hitIdx].colorDef.label;
                     } else {
-                        labelEl.textContent = '6 EDITIONS HANGING';
+                        labelEl.textContent = '6 PACKS HANGING';
                     }
                 }
             });
@@ -2214,7 +2219,7 @@
             bonsaiState.hoveredIdx = -1;
             bonsaiState.rotY = 0.28;
             bonsaiState.rotX = 0.14;
-            document.getElementById('bonsai-hover-label').textContent = '6 EDITIONS HANGING';
+            document.getElementById('bonsai-hover-label').textContent = '6 PACKS HANGING';
 
             bonsaiState.packOrnaments.forEach(orn => {
                 if (orn.packMesh.parent !== orn.pivot) {
@@ -2347,8 +2352,8 @@
                 const grid = document.getElementById('bonsai-fallback-grid');
                 grid.innerHTML = BONSAI_PACK_COLORS.map((c, i) => `
                     <button onclick="selectFallbackBonsaiColor(${i})" class="ui-btn border border-sumi p-3 text-left" style="background-color:${c.bg};color:#F3EDE0;">
-                        <span class="block font-tc text-sm font-bold">${c.tcShort}</span>
-                        <span class="block font-mono text-[10px] uppercase mt-1 text-champagne">${c.key}</span>
+                        <span class="block font-mono text-xs font-semibold uppercase">${c.key}</span>
+                        <span class="block font-mono text-[10px] uppercase mt-1 text-champagne">SELECT PACK</span>
                     </button>
                 `).join('');
                 fb.classList.remove('hidden');
@@ -2374,14 +2379,14 @@
             const booster = document.getElementById('booster-3d');
             booster.style.setProperty('--pack-bg', c.bg);
             booster.style.setProperty('--pack-side', c.side);
-            document.getElementById('pack-edition-tc').textContent = c.tcShort;
+            document.getElementById('pack-edition-label').textContent = c.label;
         }
 
         function transitionBonsaiToBooster(colorDef) {
             applyBoosterPackColor(colorDef);
             document.getElementById('stage-bonsai').classList.add('hidden');
             document.getElementById('stage-booster').classList.remove('hidden');
-            document.getElementById('arena-stage-label').textContent = `${colorDef.tcShort} // NO. ${padTwo(activeArenaSlot)}`;
+            document.getElementById('arena-stage-label').textContent = `STEP 3: OPEN PACK // ${colorDef.label}`;
 
             const booster = document.getElementById('booster-3d');
             booster.classList.remove('pack-exit', 'pack-arrive');
@@ -2397,7 +2402,7 @@
             activeArenaSlot = slotNumber;
 
             document.getElementById('arena-player-badge').textContent = participant.name.toUpperCase();
-            document.getElementById('arena-stage-label').textContent = `盆栽選包 // BONSAI SELECTION`;
+            document.getElementById('arena-stage-label').textContent = `STEP 2: PICK A BOOSTER FROM THE TREE`;
             document.getElementById('pack-slot-label').textContent = `NO. ${padTwo(slotNumber)}`;
             document.getElementById('pack-holder-name').textContent = participant.name.toUpperCase();
 
@@ -2428,7 +2433,7 @@
             populateCard(participant.assignedTo, participant.name, slotNumber, recipientObj);
 
             document.getElementById('arena-player-badge').textContent = participant.name.toUpperCase();
-            document.getElementById('arena-stage-label').textContent = `FORMOSA ARCHIVE // NO. ${padTwo(slotNumber)}`;
+            document.getElementById('arena-stage-label').textContent = `YOUR SECRET SANTA MATCH`;
 
             document.getElementById('stage-bonsai').classList.add('hidden');
             document.getElementById('stage-booster').classList.add('hidden');
@@ -2489,7 +2494,7 @@
                 fallbackEl.classList.remove('hidden');
             }
 
-            document.getElementById('card-serial').textContent = `FORMOSA ARCHIVE // NO. ${padTwo(slotNumber)}`;
+            document.getElementById('card-serial').textContent = `FORMOSA // NO. ${padTwo(slotNumber)}`;
             document.getElementById('card-target-name').textContent = targetName;
             document.getElementById('card-giver-val').textContent = (giverName || 'PARTICIPANT').toUpperCase();
             document.getElementById('card-event-title').textContent = (currentEventData?.title || 'SECRET SANTA').toUpperCase();
@@ -2662,7 +2667,7 @@
                 document.getElementById('stage-booster').classList.add('hidden');
                 const recipientObj = currentEventData?.participants?.find(p => p.name === assignedName) || null;
                 populateCard(assignedName, giverName, slotNumber, recipientObj);
-                document.getElementById('arena-stage-label').textContent = `FORMOSA ARCHIVE // NO. ${padTwo(slotNumber)}`;
+                document.getElementById('arena-stage-label').textContent = `YOUR SECRET SANTA MATCH`;
 
                 const stageCard = document.getElementById('stage-card');
                 const pivot = document.getElementById('card-pivot');
@@ -2782,7 +2787,7 @@
                             </button>
                             ${p.hasPicked
                                 ? `<button onclick="resetParticipantPin('${p.id}')" class="ui-btn ui-btn-secondary font-mono text-[10px] uppercase px-2 py-1">[RESET PIN]</button>`
-                                : `<span class="font-mono text-[10px] uppercase text-cinnabar px-1">[封 SEALED]</span>`
+                                : `<span class="font-mono text-[10px] uppercase text-cinnabar px-1">[UNOPENED]</span>`
                             }
                         </div>
                     </div>
