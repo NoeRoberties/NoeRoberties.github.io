@@ -1376,9 +1376,14 @@
             if (!data || !Array.isArray(data.participants)) return null;
             const sessionId = getEventSessionId(data);
 
-            // 1. Check Firestore UID match first
+            // 1. Check Firestore UID match first (supports original draw + re-authenticated card checks)
             if (currentUser?.uid) {
-                const byUid = data.participants.find(p => p.hasPicked && p.claimedByUid === currentUser.uid);
+                const byUid = data.participants.find(p =>
+                    p.hasPicked && (
+                        p.claimedByUid === currentUser.uid ||
+                        (Array.isArray(p.claimedByUids) && p.claimedByUids.includes(currentUser.uid))
+                    )
+                );
                 if (byUid) return byUid;
             }
 
@@ -1861,20 +1866,46 @@
             if (idx === -1) return;
             const participant = currentEventData.participants[idx];
 
-            // If host reset the PIN, save the newly entered PIN
-            if (!participant.pin) {
-                try {
-                    await saveAdminParticipantPatch(participant.id, { pin: enteredPin });
-                    showToast('NEW PIN SAVED.', 'success');
-                } catch {
-                    showToast('FAILED TO SAVE NEW PIN.', 'error');
-                    return;
-                }
-            } else if (participant.pin !== enteredPin) {
+            const isSettingNewPin = !participant.pin;
+            if (!isSettingNewPin && participant.pin !== enteredPin) {
                 showToast('INCORRECT 4-DIGIT PIN.', 'error');
                 return;
             }
 
+            // Re-bind this browser (localStorage + Firestore UID) to this participant
+            // so clearing browsing data and consulting their card locks out all other names
+            const existingUids = Array.isArray(participant.claimedByUids) ? [...participant.claimedByUids] : [];
+            if (participant.claimedByUid && !existingUids.includes(participant.claimedByUid)) {
+                existingUids.push(participant.claimedByUid);
+            }
+            if (currentUser?.uid && !existingUids.includes(currentUser.uid)) {
+                existingUids.push(currentUser.uid);
+            }
+
+            const patch = {
+                claimedByUid: participant.claimedByUid || currentUser?.uid || null,
+                claimedByUids: existingUids
+            };
+            if (isSettingNewPin) {
+                patch.pin = enteredPin;
+            }
+
+            try {
+                await saveAdminParticipantPatch(participant.id, patch);
+                writeLocalDeviceLock(getEventSessionId(currentEventData), participant.id, participant.name);
+                if (isSettingNewPin) {
+                    showToast('NEW PIN SAVED.', 'success');
+                }
+            } catch {
+                if (isSettingNewPin) {
+                    showToast('FAILED TO SAVE NEW PIN.', 'error');
+                    return;
+                }
+                // Still enforce local browser lock even if the network patch fails
+                writeLocalDeviceLock(getEventSessionId(currentEventData), participant.id, participant.name);
+            }
+
+            renderMainView(currentEventData);
             closeModal('modal-verify-pin');
             openArenaForCardInspection(participant, idx + 1);
         };
@@ -2626,7 +2657,10 @@
 
                     // Enforce strict one-pick-per-device at the database level
                     const existingUidClaim = data.participants.find(
-                        p => p.hasPicked && p.claimedByUid && p.claimedByUid === currentUser.uid && p.id !== activeParticipantId
+                        p => p.hasPicked && p.id !== activeParticipantId && (
+                            (p.claimedByUid && p.claimedByUid === currentUser.uid) ||
+                            (Array.isArray(p.claimedByUids) && p.claimedByUids.includes(currentUser.uid))
+                        )
                     );
                     if (existingUidClaim) throw new Error('DEVICE_ALREADY_CLAIMED');
 
@@ -2642,6 +2676,7 @@
                         ...updated[idx],
                         hasPicked: true,
                         claimedByUid: currentUser.uid,
+                        claimedByUids: [currentUser.uid],
                         pin: pendingPinForRip,
                         pickedAt: Date.now()
                     };
@@ -2871,9 +2906,16 @@
                     const snap = await transaction.get(eventDocRef);
                     if (!snap.exists()) return;
                     const data = snap.data();
-                    const updated = data.participants.map(p =>
-                        p.claimedByUid === currentUser.uid ? { ...p, claimedByUid: null } : p
-                    );
+                    const updated = data.participants.map(p => {
+                        const nextUids = Array.isArray(p.claimedByUids)
+                            ? p.claimedByUids.filter(uid => uid !== currentUser.uid)
+                            : [];
+                        return {
+                            ...p,
+                            claimedByUid: p.claimedByUid === currentUser.uid ? null : p.claimedByUid,
+                            claimedByUids: nextUids
+                        };
+                    });
                     transaction.update(eventDocRef, { participants: updated });
                 });
                 showToast('DEVICE LOCK CLEARED FOR THIS BROWSER.', 'success');
