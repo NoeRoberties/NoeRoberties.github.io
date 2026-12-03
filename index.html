@@ -166,6 +166,50 @@
             border-color: #A82E25;
         }
 
+        /* Warm Christmas Candlelight Glow for "Click Your Own Name" */
+        .christmas-glow-box {
+            background-color: #1A362B;
+            border: 2px solid #A88438;
+            box-shadow: inset 0 0 0 1px #DFC88E, 0 0 16px rgba(168, 46, 37, 0.35), 0 0 26px rgba(223, 200, 142, 0.45);
+            animation: christmasBoxPulse 2.8s ease-in-out infinite;
+        }
+        @keyframes christmasBoxPulse {
+            0%, 100% {
+                box-shadow: inset 0 0 0 1px #DFC88E, 0 0 12px rgba(168, 46, 37, 0.3), 0 0 20px rgba(223, 200, 142, 0.35);
+            }
+            50% {
+                box-shadow: inset 0 0 0 1px #F7E7B7, 0 0 24px rgba(168, 46, 37, 0.6), 0 0 36px rgba(243, 223, 158, 0.75);
+            }
+        }
+        .christmas-glow-text {
+            color: #F7E7B7;
+            text-shadow:
+                0 0 8px rgba(247, 231, 183, 0.9),
+                0 0 18px rgba(223, 175, 75, 0.7),
+                0 0 30px rgba(168, 46, 37, 0.65);
+            animation: christmasTextGlow 2.4s ease-in-out infinite;
+        }
+        @keyframes christmasTextGlow {
+            0%, 100% {
+                text-shadow:
+                    0 0 6px rgba(247, 231, 183, 0.75),
+                    0 0 14px rgba(223, 175, 75, 0.55),
+                    0 0 24px rgba(168, 46, 37, 0.45);
+            }
+            50% {
+                text-shadow:
+                    0 0 14px rgba(255, 246, 212, 1),
+                    0 0 26px rgba(235, 190, 90, 0.9),
+                    0 0 40px rgba(196, 48, 38, 0.85);
+            }
+        }
+        .christmas-glow-header {
+            color: #A82E25;
+            text-shadow:
+                0 0 8px rgba(235, 190, 90, 0.9),
+                0 0 16px rgba(168, 46, 37, 0.45);
+        }
+
         /* =========================================================
            3D BOOSTER PACK STAGE (TAIWANESE HONGBAO / FOIL PACK)
            ========================================================= */
@@ -676,10 +720,13 @@
                 </div>
 
                 <!-- Clear Step 1 Instructions -->
-                <div class="border-2 border-sumi bg-bamboo px-5 py-4">
-                    <p class="font-mono text-xs uppercase tracking-widest text-cinnabar font-semibold mb-1">STEP 1: WHO ARE YOU?</p>
-                    <p class="text-sm sm:text-base text-sumi">
-                        Find and click <strong>your own name</strong> in the list below to pick your Secret Santa match. You can only draw once. If you already opened your pack, click your name again to view your card.
+                <div class="christmas-glow-box px-5 sm:px-6 py-5 text-center">
+                    <p class="font-mono text-xs uppercase tracking-[0.22em] text-champagne font-semibold mb-1.5">STEP 1: WHO ARE YOU?</p>
+                    <h2 class="christmas-glow-text font-serif text-4xl sm:text-5xl tracking-wide uppercase leading-none mb-2.5">
+                        Click Your Own Name
+                    </h2>
+                    <p class="text-sm sm:text-base text-xuan/95 max-w-2xl mx-auto">
+                        Select <strong>your own name</strong> in the list below to open your Secret Santa booster. You can only draw once. If you already drew, click your name again to view your card.
                     </p>
                 </div>
 
@@ -693,9 +740,9 @@
 
                 <!-- Archival Roster Table -->
                 <div class="border-2 border-sumi border-b-0 bg-xuan">
-                    <div class="grid grid-cols-12 px-4 py-2.5 bg-kraft border-b border-sumi font-mono text-[11px] uppercase tracking-wider text-sumi">
+                    <div class="grid grid-cols-12 items-center px-4 py-3 bg-kraft border-b border-sumi font-mono text-xs uppercase tracking-wider text-sumi">
                         <div class="col-span-2 sm:col-span-2">NO.</div>
-                        <div class="col-span-6 sm:col-span-7">CLICK YOUR OWN NAME</div>
+                        <div class="col-span-6 sm:col-span-7 christmas-glow-header text-sm sm:text-base font-bold tracking-widest">CLICK YOUR OWN NAME</div>
                         <div class="col-span-4 sm:col-span-3 text-right">STATUS</div>
                     </div>
                     <div id="participants-list">
